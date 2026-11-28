@@ -981,31 +981,19 @@ export function buildGarage88MetaSquareHtml(
   }
 
 
-  /* Font mode: color-only override; all original positions and dimensions stay intact. */
-  .hero, .year-inline, .spec-row, .spec-label, .spec-value,
-.price-item, .price-values, .price-main, .cash-subprice {
-    color: ${textColor} !important;
-    -webkit-text-stroke: 1.5px ${textStroke};
+  /* Final typography stroke */
+  .hero, .year-inline {
+    -webkit-text-stroke: 0.75px #000000;
+    text-shadow: none;
     paint-order: stroke fill;
-    text-shadow:
-      -1px -1px 0 ${textStroke},
-       1px -1px 0 ${textStroke},
-      -1px  1px 0 ${textStroke},
-       1px  1px 0 ${textStroke};
-  }
-  
-\n  .hero, .year-inline {
-    -webkit-text-stroke: 3px ${textStroke};
-    text-shadow:
-      -1.5px -1.5px 0 ${textStroke},
-       1.5px -1.5px 0 ${textStroke},
-      -1.5px  1.5px 0 ${textStroke},
-       1.5px  1.5px 0 ${textStroke};
-  }
-  .price-main {
-    -webkit-text-stroke: 2.5px ${textStroke};
   }
 
+  .spec-row, .spec-label, .spec-value,
+  .price-item, .price-values, .price-main, .cash-subprice {
+    -webkit-text-stroke: 0.25px #000000;
+    text-shadow: none;
+    paint-order: stroke fill;
+  }
 </style>
 
 </head>

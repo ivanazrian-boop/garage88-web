@@ -1205,36 +1205,27 @@ export function buildGarage88IgCoverHtml(
     background: rgba(40,40,40,0.25);
   }
 
-  /* Font mode: color-only override; all original positions and dimensions stay intact. */
-  .hero, .year-inline, .dp-km-label, .dp-km-value,
-.price-label, .price-main, .price-cash, .info-line,
-.contact-item {
-    color: ${textColor} !important;
-    -webkit-text-stroke: 1.5px ${textStroke};
-    paint-order: stroke fill;
-    text-shadow:
-      -1px -1px 0 ${textStroke},
-       1px -1px 0 ${textStroke},
-      -1px  1px 0 ${textStroke},
-       1px  1px 0 ${textStroke};
-  }
+  /* Final typography stroke */
   .hero, .year-inline {
-    -webkit-text-stroke: 3px ${textStroke};
-    text-shadow:
-      -1.5px -1.5px 0 ${textStroke},
-       1.5px -1.5px 0 ${textStroke},
-      -1.5px  1.5px 0 ${textStroke},
-       1.5px  1.5px 0 ${textStroke};
+    -webkit-text-stroke: 0.75px #000000;
+    text-shadow: none;
+    paint-order: stroke fill;
   }
-  .price-main, .dp-km-value {
-    -webkit-text-stroke: 2.5px ${textStroke};
+
+  .dp-km-label, .dp-km-value,
+  .price-label, .price-main, .price-cash,
+  .info-line, .contact-item {
+    -webkit-text-stroke: 0.25px #000000;
+    text-shadow: none;
+    paint-order: stroke fill;
   }
+
   .low-km-price-badge {
     color: #ffffff !important;
     -webkit-text-stroke: 0 !important;
     text-shadow: none !important;
   }
-\n</style>
+</style>
 
 </head>
 
