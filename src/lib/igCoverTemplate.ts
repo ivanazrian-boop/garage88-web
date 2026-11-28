@@ -501,53 +501,29 @@ function splitHeroLines(title: string): {
 
 
 function getHeroFontSize(
-
   heroLines: {
-
     line1: string;
-
     line2: string;
-
     lineCount: 1 | 2;
-
   },
-
   year: string
-
 ): number {
-
   const lastLine =
-
     heroLines.lineCount === 2
-
       ? [heroLines.line2, year].filter(Boolean).join(" ")
-
       : [heroLines.line1, year].filter(Boolean).join(" ");
 
-
-
   const longest = Math.max(
-
     heroLines.line1.length,
-
     lastLine.length
-
   );
 
-
-
   if (longest <= 10) return 116;
+  if (longest <= 16) return 96;
+  if (longest <= 24) return 76;
+  if (longest <= 30) return 62;
 
-  if (longest <= 16) return 100;
-
-  if (longest <= 24) return 84;
-
-  if (longest <= 30) return 72;
-
-
-
-  return 64;
-
+  return 54;
 }
 
 
