@@ -1210,24 +1210,24 @@ export function buildGarage88IgCoverHtml(
 .price-label, .price-main, .price-cash, .info-line,
 .contact-item {
     color: ${textColor} !important;
-    -webkit-text-stroke: 1.5px ${textStroke};
+    -webkit-text-stroke: 1px #000000;
     paint-order: stroke fill;
     text-shadow:
-      -1px -1px 0 ${textStroke},
-       1px -1px 0 ${textStroke},
-      -1px  1px 0 ${textStroke},
-       1px  1px 0 ${textStroke};
+      -1px -1px 0 #000000,
+       1px -1px 0 #000000,
+      -1px  1px 0 #000000,
+       1px  1px 0 #000000;
   }
   .hero, .year-inline {
-    -webkit-text-stroke: 3px #000000;
+    -webkit-text-stroke: 1.5px #000000;
     text-shadow:
-      -1.5px -1.5px 0 #000000,
-       1.5px -1.5px 0 #000000,
-      -1.5px  1.5px 0 #000000,
-       1.5px  1.5px 0 #000000;
+      -1px -1px 0 #000000,
+       1px -1px 0 #000000,
+      -1px  1px 0 #000000,
+       1px  1px 0 #000000;
   }
   .price-main, .dp-km-value {
-    -webkit-text-stroke: 2.5px ${textStroke};
+    -webkit-text-stroke: 2.5px #000000;
   }
   .low-km-price-badge {
     color: #ffffff !important;
