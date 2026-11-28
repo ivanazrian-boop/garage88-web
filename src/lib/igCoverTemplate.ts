@@ -888,12 +888,6 @@ export function buildGarage88IgCoverHtml(
 
   }
 
-  .year-inline {
-    color: #555555 !important;
-    -webkit-text-stroke: 1px #000000;
-  }
-
-
 
 
   /* Give the top headline a broader, heavier display look without moving its box. */
@@ -1216,24 +1210,24 @@ export function buildGarage88IgCoverHtml(
 .price-label, .price-main, .price-cash, .info-line,
 .contact-item {
     color: ${textColor} !important;
-    -webkit-text-stroke: 0.5px #000000;
+    -webkit-text-stroke: 1.5px ${textStroke};
     paint-order: stroke fill;
     text-shadow:
-      -1px -1px 0 #000000,
-       1px -1px 0 #000000,
-      -1px  1px 0 #000000,
-       1px  1px 0 #000000;
+      -1px -1px 0 ${textStroke},
+       1px -1px 0 ${textStroke},
+      -1px  1px 0 ${textStroke},
+       1px  1px 0 ${textStroke};
   }
-  .hero {
-    -webkit-text-stroke: 1px #000000;
+  .hero, .year-inline {
+    -webkit-text-stroke: 3px ${textStroke};
     text-shadow:
-      -1px -1px 0 #000000,
-       1px -1px 0 #000000,
-      -1px  1px 0 #000000,
-       1px  1px 0 #000000;
+      -1.5px -1.5px 0 ${textStroke},
+       1.5px -1.5px 0 ${textStroke},
+      -1.5px  1.5px 0 ${textStroke},
+       1.5px  1.5px 0 ${textStroke};
   }
   .price-main, .dp-km-value {
-    -webkit-text-stroke: 0.5px #000000;
+    -webkit-text-stroke: 2.5px ${textStroke};
   }
   .low-km-price-badge {
     color: #ffffff !important;
