@@ -706,6 +706,12 @@ export function buildGarage88MetaSquareHtml(
 
   }
 
+  .year-inline {
+    color: #555555 !important;
+    -webkit-text-stroke: 1px #000000;
+  }
+
+
 
 
   .hero-line {
@@ -985,7 +991,7 @@ export function buildGarage88MetaSquareHtml(
   .hero, .year-inline, .spec-row, .spec-label, .spec-value,
 .price-item, .price-values, .price-main, .cash-subprice {
     color: ${textColor} !important;
-    -webkit-text-stroke: 1px #000000;
+    -webkit-text-stroke: 0.5px #000000;
     paint-order: stroke fill;
     text-shadow:
       -1px -1px 0 #000000,
@@ -994,8 +1000,8 @@ export function buildGarage88MetaSquareHtml(
        1px  1px 0 #000000;
   }
   
-\n  .hero, .year-inline {
-    -webkit-text-stroke: 1.5px #000000;
+\n  .hero {
+    -webkit-text-stroke: 1px #000000;
     text-shadow:
       -1px -1px 0 #000000,
        1px -1px 0 #000000,
