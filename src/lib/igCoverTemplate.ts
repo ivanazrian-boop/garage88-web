@@ -1233,7 +1233,7 @@ export function buildGarage88IgCoverHtml(
        1px  1px 0 #000000;
   }
   .price-main, .dp-km-value {
-    -webkit-text-stroke: 2.5px #000000;
+    -webkit-text-stroke: 0.5px #000000;
   }
   .low-km-price-badge {
     color: #ffffff !important;

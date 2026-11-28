@@ -1009,7 +1009,7 @@ export function buildGarage88MetaSquareHtml(
        1px  1px 0 #000000;
   }
   .price-main {
-    -webkit-text-stroke: 2.5px #000000;
+    -webkit-text-stroke: 0.5px #000000;
   }
 
 </style>
