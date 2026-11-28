@@ -995,12 +995,12 @@ export function buildGarage88MetaSquareHtml(
   }
   
 \n  .hero, .year-inline {
-    -webkit-text-stroke: 3px ${textStroke};
+    -webkit-text-stroke: 3px #000000;
     text-shadow:
-      -1.5px -1.5px 0 ${textStroke},
-       1.5px -1.5px 0 ${textStroke},
-      -1.5px  1.5px 0 ${textStroke},
-       1.5px  1.5px 0 ${textStroke};
+      -1.5px -1.5px 0 #000000,
+       1.5px -1.5px 0 #000000,
+      -1.5px  1.5px 0 #000000,
+       1.5px  1.5px 0 #000000;
   }
   .price-main {
     -webkit-text-stroke: 2.5px ${textStroke};
