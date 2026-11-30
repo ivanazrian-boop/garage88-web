@@ -1168,6 +1168,16 @@ const descriptionFallback = [
               Batal
             </a>
 
+            {editable && draft.review_decision === "POST_NEW" && (
+              <button
+                type="button"
+                id="publish-post-new"
+                class="rounded-xl bg-green-600 px-8 py-3 font-bold text-white hover:bg-green-700 disabled:opacity-50"
+              >
+                Publish ke Garage88
+              </button>
+            )}
+
             <button
               type="submit"
               class="rounded-xl bg-red-600 px-8 py-3 font-bold text-white hover:bg-red-700"
@@ -1180,4 +1190,69 @@ const descriptionFallback = [
       </form>
     </div>
   </section>
+
+<script>
+  const publishButton = document.getElementById(
+    "publish-post-new"
+  ) as HTMLButtonElement | null;
+
+  publishButton?.addEventListener("click", async () => {
+    const confirmed = window.confirm(
+      "Publish mobil baru ke Garage88?\n\nMobil akan dibuat READY setelah seluruh foto berhasil dipindahkan."
+    );
+
+    if (!confirmed) return;
+
+    publishButton.disabled = true;
+    publishButton.textContent = "Sedang Publish...";
+
+    try {
+      const path = window.location.pathname;
+      const draftId = path.split("/").filter(Boolean).pop();
+
+      if (!draftId) {
+        throw new Error("ID draft tidak ditemukan.");
+      }
+
+      const response = await fetch(
+        `/api/admin/telegram-publish/${encodeURIComponent(draftId)}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            key: "garage88",
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "Publish gagal.");
+      }
+
+      if (result.cleanup_status === "FAILED") {
+        alert(
+          `Mobil berhasil dipublikasikan!\n\nCar ID: ${result.car_id}\nFoto: ${result.photo_count ?? "-"}\n\nNamun cleanup staging gagal: ${result.cleanup_error}`
+        );
+      } else {
+        alert(
+          `Publish berhasil!\n\nCar ID: ${result.car_id}\nFoto LIVE: ${result.photo_count ?? "-"}\nCleanup staging: ${result.cleanup_status}`
+        );
+      }
+
+      window.location.reload();
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : "Publish gagal."
+      );
+
+      publishButton.disabled = false;
+      publishButton.textContent = "Publish ke Garage88";
+    }
+  });
+</script>
+
 </MainLayout>
