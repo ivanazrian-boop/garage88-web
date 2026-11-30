@@ -1168,6 +1168,18 @@ const descriptionFallback = [
               Batal
             </a>
 
+            {editable &&
+              draft.review_decision === "IGNORE_REPOST" &&
+              draft.cleanup_status !== "COMPLETED" && (
+                <button
+                  type="button"
+                  id="confirm-ignore-delete"
+                  class="rounded-xl bg-red-700 px-8 py-3 font-bold text-white hover:bg-red-800 disabled:opacity-50"
+                >
+                  Confirm Ignore & Delete Photos
+                </button>
+            )}
+
             {editable && draft.review_decision === "POST_NEW" && (
               <button
                 type="button"
@@ -1310,6 +1322,68 @@ const descriptionFallback = [
       updateExistingButton.textContent = "Publish Update Existing";
     }
   });
+
+  // IGNORE REPOST + DELETE STAGING PHOTOS
+  const ignoreButton = document.getElementById(
+    "confirm-ignore-delete"
+  ) as HTMLButtonElement | null;
+
+  ignoreButton?.addEventListener("click", async () => {
+    const confirmed = window.confirm(
+      "Abaikan repost ini dan hapus seluruh foto staging Telegram?\\n\\n" +
+      "Foto LIVE tidak akan dihapus.\\n" +
+      "Data draft tetap disimpan untuk riwayat."
+    );
+
+    if (!confirmed) return;
+
+    ignoreButton.disabled = true;
+    ignoreButton.textContent = "Menghapus Foto Staging...";
+
+    try {
+      const draftId = window.location.pathname
+        .split("/")
+        .filter(Boolean)
+        .pop();
+
+      if (!draftId) throw new Error("ID draft tidak ditemukan.");
+
+      const response = await fetch(
+        `/api/admin/telegram-ignore/${encodeURIComponent(draftId)}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            key: "garage88",
+            confirm: "DELETE_STAGING",
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "Cleanup gagal.");
+      }
+
+      alert(
+        "IGNORE REPOST BERHASIL!\\n\\n" +
+        "Foto staging berhasil dihapus.\\n" +
+        "Data draft tetap tersimpan."
+      );
+
+      window.location.href =
+        "/admin/telegram-review?key=garage88&tab=finished";
+
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Cleanup gagal.");
+      ignoreButton.disabled = false;
+      ignoreButton.textContent = "Confirm Ignore & Delete Photos";
+    }
+  });
+
 </script>
 
 

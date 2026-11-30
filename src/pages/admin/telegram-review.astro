@@ -31,6 +31,9 @@ const { data: drafts, error } = await supabase
     branch,
     status,
     publish_status,
+    cleanup_status,
+    review_decision,
+    publish_status,
     parser_status,
     parser_confidence,
     parser_warnings,
@@ -42,12 +45,19 @@ const { data: drafts, error } = await supabase
 
 const allDrafts = drafts ?? [];
 
+const isFinished = (draft: any) =>
+  draft.publish_status === "PUBLISHED" ||
+  (
+    draft.review_decision === "IGNORE_REPOST" &&
+    draft.cleanup_status === "COMPLETED"
+  );
+
 const activeDrafts = allDrafts.filter(
-  (draft) => draft.publish_status !== "PUBLISHED"
+  (draft) => !isFinished(draft)
 );
 
 const finishedDrafts = allDrafts.filter(
-  (draft) => draft.publish_status === "PUBLISHED"
+  (draft) => isFinished(draft)
 );
 
 const visibleDrafts = tab === "finished"
