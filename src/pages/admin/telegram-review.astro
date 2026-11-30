@@ -1,9 +1,13 @@
+
 ---
 import MainLayout from "../../layouts/MainLayout.astro";
 import { createSupabaseServerClient } from "../../lib/supabaseServer";
 
 const ADMIN_KEY = "garage88";
 const key = Astro.url.searchParams.get("key");
+const tab = Astro.url.searchParams.get("tab") === "finished"
+  ? "finished"
+  : "active";
 
 if (key !== ADMIN_KEY) {
   return Astro.redirect("/");
@@ -26,6 +30,7 @@ const { data: drafts, error } = await supabase
     dp,
     branch,
     status,
+    publish_status,
     parser_status,
     parser_confidence,
     parser_warnings,
@@ -34,6 +39,20 @@ const { data: drafts, error } = await supabase
     review_notes
   `)
   .order("started_at", { ascending: false });
+
+const allDrafts = drafts ?? [];
+
+const activeDrafts = allDrafts.filter(
+  (draft) => draft.publish_status !== "PUBLISHED"
+);
+
+const finishedDrafts = allDrafts.filter(
+  (draft) => draft.publish_status === "PUBLISHED"
+);
+
+const visibleDrafts = tab === "finished"
+  ? finishedDrafts
+  : activeDrafts;
 
 const { data: imageRows } = await supabase
   .from("telegram_car_input_images")
@@ -87,6 +106,9 @@ const date = (value: string | null) =>
         timeZone: "Asia/Jakarta",
       })
     : "-";
+
+const tabUrl = (name: string) =>
+  `/admin/telegram-review?key=${ADMIN_KEY}&tab=${name}`;
 ---
 
 <MainLayout title="Telegram Stock Review | Garage88">
@@ -112,11 +134,70 @@ const date = (value: string | null) =>
         </div>
 
         <div class="rounded-xl bg-white px-5 py-3 shadow-sm">
-          <p class="text-xs text-slate-500">Total Draft</p>
+          <p class="text-xs text-slate-500">Total Semua Draft</p>
           <p class="mt-1 text-2xl font-bold text-red-600">
-            {drafts?.length ?? 0}
+            {allDrafts.length}
           </p>
         </div>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          href={tabUrl("active")}
+          class:list={[
+            "inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold transition",
+            tab === "active"
+              ? "bg-red-600 text-white shadow-sm"
+              : "bg-white text-slate-600 hover:bg-slate-50"
+          ]}
+        >
+          Active
+          <span class:list={[
+            "rounded-full px-2 py-0.5 text-xs",
+            tab === "active"
+              ? "bg-white/20 text-white"
+              : "bg-slate-100 text-slate-600"
+          ]}>
+            {activeDrafts.length}
+          </span>
+        </a>
+
+        <a
+          href={tabUrl("finished")}
+          class:list={[
+            "inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold transition",
+            tab === "finished"
+              ? "bg-green-600 text-white shadow-sm"
+              : "bg-white text-slate-600 hover:bg-slate-50"
+          ]}
+        >
+          Finished
+          <span class:list={[
+            "rounded-full px-2 py-0.5 text-xs",
+            tab === "finished"
+              ? "bg-white/20 text-white"
+              : "bg-slate-100 text-slate-600"
+          ]}>
+            {finishedDrafts.length}
+          </span>
+        </a>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">
+            {tab === "finished" ? "Finished Tasks" : "Active Tasks"}
+          </h2>
+          <p class="mt-1 text-sm text-slate-500">
+            {tab === "finished"
+              ? "Draft yang sudah berhasil dipublikasikan."
+              : "Draft yang masih menunggu proses review atau publikasi."}
+          </p>
+        </div>
+
+        <span class="text-sm font-semibold text-slate-500">
+          {visibleDrafts.length} task
+        </span>
       </div>
 
       {error && (
@@ -125,19 +206,28 @@ const date = (value: string | null) =>
         </div>
       )}
 
-      {!error && (!drafts || drafts.length === 0) && (
+      {!error && visibleDrafts.length === 0 && (
         <div class="mt-8 rounded-2xl bg-white p-10 text-center shadow-sm">
-          <h2 class="text-xl font-bold text-slate-800">
-            Belum ada draft mobil
+          <div class="text-4xl">
+            {tab === "finished" ? "✓" : "📥"}
+          </div>
+
+          <h2 class="mt-4 text-xl font-bold text-slate-800">
+            {tab === "finished"
+              ? "Belum ada task selesai"
+              : "Tidak ada task aktif"}
           </h2>
+
           <p class="mt-2 text-slate-500">
-            Data mobil dari Telegram akan muncul di halaman ini.
+            {tab === "finished"
+              ? "Task yang berhasil dipublish akan muncul di sini."
+              : "Data baru dari Telegram akan muncul di halaman ini."}
           </p>
         </div>
       )}
 
-      <div class="mt-8 grid gap-5">
-        {drafts?.map((draft) => {
+      <div class="mt-6 grid gap-5">
+        {visibleDrafts.map((draft) => {
           const counts = imageCounts.get(draft.id) ?? {
             total: 0,
             selected: 0,
@@ -159,6 +249,12 @@ const date = (value: string | null) =>
                       <span class={`rounded-full px-3 py-1 text-xs font-bold ${statusStyle(draft.status)}`}>
                         {draft.status}
                       </span>
+
+                      {draft.publish_status === "PUBLISHED" && (
+                        <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-800">
+                          FINISHED
+                        </span>
+                      )}
 
                       <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
                         Parser: {draft.parser_status}
@@ -260,12 +356,20 @@ const date = (value: string | null) =>
                   <p class="text-xs text-slate-400">
                     Draft ID: {draft.id}
                   </p>
+
                   <div class="mt-4">
                     <a
                       href={`/admin/telegram-review/${draft.id}?key=${ADMIN_KEY}`}
-                      class="inline-flex rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white hover:bg-red-700"
+                      class:list={[
+                        "inline-flex rounded-xl px-6 py-3 text-sm font-bold text-white",
+                        tab === "finished"
+                          ? "bg-slate-700 hover:bg-slate-800"
+                          : "bg-red-600 hover:bg-red-700"
+                      ]}
                     >
-                      Review & Edit Mobil →
+                      {tab === "finished"
+                        ? "Lihat Detail →"
+                        : "Review & Edit Mobil →"}
                     </a>
                   </div>
                 </div>
