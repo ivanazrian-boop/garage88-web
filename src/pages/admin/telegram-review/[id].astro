@@ -1177,6 +1177,15 @@ const descriptionFallback = [
                 Publish ke Garage88
               </button>
             )}
+            {editable && draft.review_decision === "UPDATE_EXISTING" && (
+  <button
+    type="button"
+    id="publish-update-existing"
+    class="rounded-xl bg-blue-600 px-8 py-3 font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+  >
+    Publish Update Existing
+  </button>
+)}
 
             <button
               type="submit"
@@ -1192,6 +1201,9 @@ const descriptionFallback = [
   </section>
 
 <script>
+  // ==========================================
+  // PUBLISH POST NEW
+  // ==========================================
   const publishButton = document.getElementById(
     "publish-post-new"
   ) as HTMLButtonElement | null;
@@ -1210,9 +1222,7 @@ const descriptionFallback = [
       const path = window.location.pathname;
       const draftId = path.split("/").filter(Boolean).pop();
 
-      if (!draftId) {
-        throw new Error("ID draft tidak ditemukan.");
-      }
+      if (!draftId) throw new Error("ID draft tidak ditemukan.");
 
       const response = await fetch(
         `/api/admin/telegram-publish/${encodeURIComponent(draftId)}`,
@@ -1221,9 +1231,7 @@ const descriptionFallback = [
           headers: {
             "Content-Type": "application/x-www-form-urlencoded",
           },
-          body: new URLSearchParams({
-            key: "garage88",
-          }),
+          body: new URLSearchParams({ key: "garage88" }),
         }
       );
 
@@ -1245,14 +1253,65 @@ const descriptionFallback = [
 
       window.location.reload();
     } catch (error) {
-      alert(
-        error instanceof Error ? error.message : "Publish gagal."
-      );
-
+      alert(error instanceof Error ? error.message : "Publish gagal.");
       publishButton.disabled = false;
       publishButton.textContent = "Publish ke Garage88";
     }
   });
+
+  // ==========================================
+  // UPDATE EXISTING
+  // ==========================================
+  const updateExistingButton = document.getElementById(
+    "publish-update-existing"
+  ) as HTMLButtonElement | null;
+
+  updateExistingButton?.addEventListener("click", async () => {
+    const confirmed = window.confirm(
+      "Update data mobil LIVE yang dipilih?\n\nFoto, galeri, cover IG/Meta, slug, dan cabang tidak akan diubah."
+    );
+
+    if (!confirmed) return;
+
+    updateExistingButton.disabled = true;
+    updateExistingButton.textContent = "Sedang Update...";
+
+    try {
+      const path = window.location.pathname;
+      const draftId = path.split("/").filter(Boolean).pop();
+
+      if (!draftId) throw new Error("ID draft tidak ditemukan.");
+
+      const response = await fetch(
+        `/api/admin/telegram-update-existing/${encodeURIComponent(draftId)}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({ key: "garage88" }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "Update gagal.");
+      }
+
+      alert(
+        `UPDATE EXISTING BERHASIL!\n\nCar ID: ${result.car_id}\nFoto LIVE: Tidak diubah\nStatus mobil: READY`
+      );
+
+      window.location.reload();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Update gagal.");
+      updateExistingButton.disabled = false;
+      updateExistingButton.textContent = "Publish Update Existing";
+    }
+  });
 </script>
+
+
 
 </MainLayout>
