@@ -1,0 +1,1183 @@
+---
+import MainLayout from "../../../layouts/MainLayout.astro";
+import { createSupabaseServerClient } from "../../../lib/supabaseServer";
+
+const ADMIN_KEY = "garage88";
+const key = Astro.url.searchParams.get("key");
+const id = Astro.params.id;
+
+if (key !== ADMIN_KEY || !id) {
+  return Astro.redirect("/");
+}
+
+const supabase = createSupabaseServerClient();
+
+let notice = "";
+let noticeType: "success" | "error" = "success";
+
+const { data: draft, error: loadError } = await supabase
+  .from("telegram_car_inputs")
+  .select("*")
+  .eq("id", id)
+  .single();
+
+if (loadError || !draft) {
+  return new Response("Draft tidak ditemukan.", { status: 404 });
+}
+
+const editable = draft.status === "NEEDS_REVIEW";
+
+const { data: images, error: imagesError } = await supabase
+  .from("telegram_car_input_images")
+  .select(`
+    id,
+    input_id,
+    photo_sequence,
+    is_selected,
+    upload_status,
+    r2_object_key,
+    r2_public_url,
+    file_size,
+    photo_width,
+    photo_height,
+    error_message
+  `)
+  .eq("input_id", id)
+  .gt("photo_sequence", 1)
+  .lte("photo_sequence", 25)
+  .order("photo_sequence", { ascending: true });
+
+
+// ============================================
+// DUPLICATE DETECTION - READ ONLY
+// Tidak melakukan perubahan ke tabel production
+// ============================================
+
+const candidateFields = `
+  id,
+  slug,
+  brand,
+  model,
+  variant,
+  year,
+  color,
+  fuel,
+  transmission,
+  plate_number,
+  branch,
+  credit_price,
+  cash_price,
+  dp,
+  odometer,
+  status,
+  updated_at
+`;
+
+const normalize = (value: unknown) =>
+  String(value ?? "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ");
+
+const normalizePlate = (value: unknown) =>
+  String(value ?? "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+
+const candidateMap = new Map<string, any>();
+let candidateSearchError = "";
+
+const searchCandidates = async (
+  field: "brand" | "model" | "plate_number",
+  value: unknown
+) => {
+  const searchValue = String(value ?? "").trim();
+  if (!searchValue) return;
+
+  const { data, error } = await supabase
+    .from("cars")
+    .select(candidateFields)
+    .ilike(field, searchValue)
+    .limit(250);
+
+  if (error) {
+    candidateSearchError = error.message;
+    return;
+  }
+
+  for (const car of data ?? []) {
+    candidateMap.set(car.id, car);
+  }
+};
+
+await Promise.all([
+  searchCandidates("brand", draft.brand),
+  searchCandidates("model", draft.model),
+  searchCandidates("plate_number", draft.plate_number),
+]);
+
+const scoreCandidate = (car: any) => {
+  const draftPlate = normalizePlate(draft.plate_number);
+  const livePlate = normalizePlate(car.plate_number);
+
+  // PRIORITAS 1:
+  // Jika plat LIVE tersedia, hanya cocokkan nomor polisi.
+  if (livePlate) {
+    if (!draftPlate || draftPlate !== livePlate) {
+      return null;
+    }
+
+    return {
+      ...car,
+      score: 90,
+      matches: ["Nomor polisi"],
+      differences: [],
+      plateMatched: true,
+      plateDifferent: false,
+      recommendation: "Plat nomor sama — kandidat duplikat kuat",
+      matchType: "MATCH PLAT",
+    };
+  }
+
+  // PRIORITAS 2:
+  // Jika plat LIVE kosong, gunakan kombinasi data kendaraan.
+  const fields = [
+    { key: "brand", label: "Brand", weight: 20 },
+    { key: "model", label: "Model", weight: 22 },
+    { key: "variant", label: "Variant", weight: 14 },
+    { key: "year", label: "Tahun", weight: 16 },
+    { key: "branch", label: "Cabang", weight: 12 },
+    { key: "color", label: "Warna", weight: 7 },
+    { key: "transmission", label: "Transmisi", weight: 5 },
+    { key: "fuel", label: "Bahan bakar", weight: 4 },
+  ];
+
+  let totalWeight = 0;
+  let matchedWeight = 0;
+  const matches: string[] = [];
+  const differences: string[] = [];
+
+  for (const field of fields) {
+    const draftValue = normalize(draft[field.key]);
+    const liveValue = normalize(car[field.key]);
+
+    if (!draftValue || !liveValue) continue;
+
+    totalWeight += field.weight;
+
+    if (draftValue === liveValue) {
+      matchedWeight += field.weight;
+      matches.push(field.label);
+    } else {
+      differences.push(field.label);
+    }
+  }
+
+  const brandMatches =
+    Boolean(normalize(draft.brand)) &&
+    normalize(draft.brand) === normalize(car.brand);
+
+  const modelMatches =
+    Boolean(normalize(draft.model)) &&
+    normalize(draft.model) === normalize(car.model);
+
+  // Tanpa plat, brand dan model wajib cocok.
+  if (!brandMatches || !modelMatches || totalWeight === 0) {
+    return null;
+  }
+
+  const score = Math.round((matchedWeight / totalWeight) * 100);
+
+  return {
+    ...car,
+    score,
+    matches,
+    differences,
+    plateMatched: false,
+    plateDifferent: false,
+    recommendation: "Plat LIVE kosong — perlu verifikasi manual",
+    matchType: "MATCH DATA TANPA PLAT",
+  };
+};
+
+const duplicateCandidates = [...candidateMap.values()]
+  .map(scoreCandidate)
+  .filter(Boolean)
+  .sort((a, b) => {
+    if (a.plateMatched !== b.plateMatched) {
+      return a.plateMatched ? -1 : 1;
+    }
+    return b.score - a.score;
+  })
+  .slice(0, 5);
+
+
+if (Astro.request.method === "POST") {
+  try {
+    const form = await Astro.request.formData();
+
+    // Simpan keputusan review saja, tanpa mengubah data kendaraan.
+    if (form.get("action") === "save_decision") {
+      const decision = String(form.get("review_decision") ?? "");
+      const allowedDecisions = [
+        "POST_NEW",
+        "UPDATE_EXISTING",
+        "IGNORE_REPOST",
+        "REVIEW_MANUAL",
+      ];
+
+      if (!allowedDecisions.includes(decision)) {
+        throw new Error("Silakan pilih keputusan review.");
+      }
+
+      const selectedCarId = String(form.get("decision_car_id") ?? "").trim();
+
+      if (decision === "UPDATE_EXISTING" && !selectedCarId) {
+        throw new Error("Pilih mobil LIVE yang akan diperbarui.");
+      }
+
+      if (decision === "UPDATE_EXISTING") {
+        const { data: selectedCar, error: selectedCarError } = await supabase
+          .from("cars")
+          .select("id")
+          .eq("id", selectedCarId)
+          .maybeSingle();
+
+        if (selectedCarError || !selectedCar) {
+          throw new Error("Mobil LIVE yang dipilih tidak ditemukan.");
+        }
+      }
+
+      const { error: decisionError } = await supabase
+        .from("telegram_car_inputs")
+        .update({
+          review_decision: decision,
+          decision_car_id:
+            decision === "UPDATE_EXISTING" ? selectedCarId : null,
+          decision_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", id)
+        .eq("status", "NEEDS_REVIEW");
+
+      if (decisionError) {
+        throw new Error(decisionError.message);
+      }
+
+      return Astro.redirect(
+        `/admin/telegram-review/${id}?key=${ADMIN_KEY}&decision_saved=1`
+      );
+    }
+
+
+
+    // Simpan urutan seluruh foto preview (Telegram sequence 2-25) di staging saja.
+    if (form.get("action") === "save_photo_order") {
+      if (!editable) {
+        throw new Error("Draft tidak dapat diubah karena bukan NEEDS_REVIEW.");
+      }
+
+      const rawOrder = String(form.get("photo_order") ?? "[]");
+      let orderedImageIds: string[];
+
+      try {
+        const parsed = JSON.parse(rawOrder);
+        if (!Array.isArray(parsed) || !parsed.every((item) => typeof item === "string")) {
+          throw new Error("Format urutan foto tidak valid.");
+        }
+        orderedImageIds = parsed;
+      } catch {
+        throw new Error("Urutan foto tidak valid. Silakan atur ulang lalu simpan.");
+      }
+
+      // Simpan urutan melalui RPC agar perubahan sequence berlangsung atomik.
+      const { error: reorderError } = await supabase.rpc(
+        "telegram_review_save_photo_order",
+        {
+          p_input_id: id,
+          p_image_ids: orderedImageIds,
+        }
+      );
+
+      if (reorderError) {
+        throw new Error(`Gagal menyimpan urutan foto: ${reorderError.message}`);
+      }
+
+      return Astro.redirect(
+        `/admin/telegram-review/${id}?key=${ADMIN_KEY}&photos_reordered=1`
+      );
+    }
+
+    const text = (name: string) => {
+      const value = String(form.get(name) ?? "").trim();
+      return value || null;
+    };
+
+    const integer = (name: string) => {
+      const value = String(form.get(name) ?? "").trim();
+      if (!value) return null;
+
+      const parsed = Number(value);
+      if (!Number.isSafeInteger(parsed)) {
+        throw new Error(`Nilai ${name} harus berupa angka bulat.`);
+      }
+
+      return parsed;
+    };
+
+    const year = integer("year");
+    const odometer = integer("odometer");
+    const creditPrice = integer("credit_price");
+    const cashPrice = integer("cash_price");
+    const dp = integer("dp");
+
+    if (year !== null && (year < 1900 || year > new Date().getFullYear() + 1)) {
+      throw new Error("Tahun mobil tidak valid.");
+    }
+
+    for (const [label, value] of [
+      ["Odometer", odometer],
+      ["Harga kredit", creditPrice],
+      ["Harga cash", cashPrice],
+      ["DP", dp],
+    ] as const) {
+      if (value !== null && value < 0) {
+        throw new Error(`${label} tidak boleh negatif.`);
+      }
+    }
+
+    const fuel = text("fuel");
+    const allowedFuel = ["Bensin", "Diesel", "Hybrid", "Electric Vehicle"];
+
+    if (fuel && !allowedFuel.includes(fuel)) {
+      throw new Error("Pilihan bahan bakar tidak valid.");
+    }
+
+    const updateData = {
+      brand: text("brand"),
+      model: text("model"),
+      variant: text("variant"),
+      year,
+      color: text("color"),
+      fuel,
+      transmission: text("transmission"),
+      odometer,
+      credit_price: creditPrice,
+      cash_price: cashPrice,
+      dp,
+      plate_number: text("plate_number"),
+      tax_valid_until: text("tax_valid_until"),
+      branch: text("branch"),
+      description: text("description"),
+      cash_only: form.get("cash_only") === "on",
+      updated_at: new Date().toISOString(),
+    };
+
+    const { data: updated, error: updateError } = await supabase
+      .from("telegram_car_inputs")
+      .update(updateData)
+      .eq("id", id)
+      .eq("status", "NEEDS_REVIEW")
+      .select("id")
+      .maybeSingle();
+
+    if (updateError) {
+      throw new Error(updateError.message);
+    }
+
+    if (!updated) {
+      throw new Error(
+        "Draft tidak dapat diedit. Pastikan statusnya masih NEEDS_REVIEW."
+      );
+    }
+
+    return Astro.redirect(
+      `/admin/telegram-review/${id}?key=${ADMIN_KEY}&saved=1`
+    );
+  } catch (error) {
+    notice = error instanceof Error ? error.message : "Gagal menyimpan perubahan.";
+    noticeType = "error";
+  }
+}
+
+if (Astro.url.searchParams.get("decision_saved") === "1") {
+  notice = "Keputusan review berhasil disimpan.";
+  noticeType = "success";
+}
+
+if (Astro.url.searchParams.get("saved") === "1") {
+  notice = "Perubahan data mobil berhasil disimpan.";
+}
+
+if (Astro.url.searchParams.get("photos_reordered") === "1") {
+  notice = "Urutan foto terpilih berhasil disimpan.";
+  noticeType = "success";
+}
+
+const branches = [
+  "AHA Gallery",
+  "AHA Nusantara",
+  "AHA Gajah Mada Cipondoh",
+  "AHA Gajah Mada Cipete",
+  "AHA Royal",
+  "Garage88 Kebayoran",
+  "Garage88 Basura",
+  "Garage88 Joglo",
+  "Garage88 Ciater",
+  "AHA ADEX",
+];
+
+const money = (value: number | null) =>
+  value == null ? "" : String(value);
+
+const fieldClass =
+  "mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100";
+
+const labelClass = "text-sm font-semibold text-slate-700";
+
+const previewImages = images ?? [];
+const selectedCount = previewImages.filter((image) => image.is_selected).length;
+const livePhotoCount = Math.min(selectedCount, 10);
+const liveSelectedIds = new Set(
+  previewImages.filter((image) => image.is_selected).slice(0, 10).map((image) => image.id)
+);
+
+
+const descriptionTitle = [
+  draft.brand,
+  draft.model,
+  draft.variant,
+  draft.transmission,
+  draft.year,
+].filter(Boolean).join(" ");
+
+const rawDescriptionBody = (draft.raw_description ?? "")
+  .split(/\r?\n/)
+  .slice(1)
+  .join("\n")
+  .trim();
+
+const descriptionFallback = [
+  descriptionTitle,
+  rawDescriptionBody,
+].filter(Boolean).join("\n\n");
+---
+
+<MainLayout title={`Review ${draft.brand ?? ""} ${draft.model ?? ""} | Garage88`}>
+  <section class="min-h-screen bg-slate-100 py-10">
+    <div class="mx-auto max-w-5xl px-5">
+
+      <a
+        href={`/admin/telegram-review?key=${ADMIN_KEY}`}
+        class="text-sm font-semibold text-slate-500 hover:text-red-600"
+      >
+        ← Kembali ke daftar review
+      </a>
+
+      <div class="mt-5 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold text-slate-900">
+            Detail Review Mobil
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Draft ID: {draft.id}
+          </p>
+        </div>
+
+        <span class="rounded-full bg-amber-100 px-4 py-2 text-sm font-bold text-amber-800">
+          {draft.status}
+        </span>
+      </div>
+
+      {notice && (
+        <div class:list={[
+          "mt-6 rounded-xl p-4 text-sm font-medium",
+          noticeType === "success"
+            ? "bg-green-100 text-green-800"
+            : "bg-red-100 text-red-800",
+        ]}>
+          {notice}
+        </div>
+      )}
+
+      {!editable && (
+        <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          Draft ini tidak berstatus NEEDS_REVIEW. Form edit dinonaktifkan.
+        </div>
+      )}
+
+      <form method="POST" class="mt-8 space-y-8">
+
+        <input type="hidden" name="key" value={ADMIN_KEY} />
+
+        <details class="mb-4 overflow-hidden rounded-xl border border-amber-200 bg-white">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
+            <span class="min-w-0">
+              <span class="block text-sm font-bold text-slate-900">
+                Rekomendasi Duplikat
+              </span>
+              <span class="mt-1 block text-xs text-slate-500">
+                {duplicateCandidates.length} kandidat ditemukan · Klik untuk melihat
+              </span>
+            </span>
+            <span class="shrink-0 text-sm text-slate-500">⌄</span>
+          </summary>
+          <div class="border-t border-slate-100 p-3">
+        <!-- REKOMENDASI DUPLIKAT -->
+        <section class="rounded-xl border border-amber-200 bg-amber-50/50 p-4 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">
+                Rekomendasi Duplikat
+              </h2>
+              <p class="mt-1 text-sm text-slate-600">
+                Kandidat mobil yang memiliki kemiripan dengan draft Telegram ini.
+                Hasil hanya sebagai referensi pemeriksaan manual.
+              </p>
+            </div>
+
+            <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
+              READ ONLY
+            </span>
+          </div>
+
+          {candidateSearchError && (
+            <div class="mt-5 rounded-xl bg-red-100 p-4 text-sm text-red-700">
+              Gagal mencari kandidat: {candidateSearchError}
+            </div>
+          )}
+
+          {!candidateSearchError && duplicateCandidates.length === 0 && (
+            <div class="mt-5 rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center">
+              <p class="font-semibold text-slate-700">
+                Belum ditemukan kandidat duplikat.
+              </p>
+              <p class="mt-1 text-sm text-slate-500">
+                Tidak ada mobil dengan kombinasi brand, model, atau nomor polisi yang cocok.
+              </p>
+            </div>
+          )}
+
+          {duplicateCandidates.length > 0 && (
+            <div class="mt-5 space-y-4">
+              <p class="text-sm font-semibold text-slate-700">
+                {duplicateCandidates.length} kandidat ditemukan
+              </p>
+
+              {duplicateCandidates.map((candidate: any, index: number) => (
+                <article class="rounded-xl border border-slate-200 bg-white p-5">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p class="text-xs font-bold uppercase tracking-wide text-slate-400">
+                        Kandidat #{index + 1}
+                      </p>
+                      <h3 class="mt-1 text-lg font-bold text-slate-900">
+                        {[
+                          candidate.brand,
+                          candidate.model,
+                          candidate.variant,
+                          candidate.year,
+                        ].filter(Boolean).join(" ")}
+                      </h3>
+                      <p class="mt-1 text-sm text-slate-500">
+                        ID: {candidate.id}
+                      </p>
+                    </div>
+
+                    <div class="rounded-xl bg-slate-100 px-4 py-3 text-center">
+                      <p class="text-2xl font-extrabold text-slate-900">
+                        {candidate.score}%
+                      </p>
+                      <p class="text-[10px] font-bold uppercase text-slate-500">
+                        Kecocokan
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                    <div>
+                      <p class="text-xs text-slate-400">Cabang</p>
+                      <p class="font-semibold text-slate-800">{candidate.branch ?? "-"}</p>
+                    </div>
+                    <div>
+                      <p class="text-xs text-slate-400">Nomor Polisi</p>
+                      <p class="font-semibold text-slate-800">{candidate.plate_number ?? "-"}</p>
+                    </div>
+                    <div>
+                      <p class="text-xs text-slate-400">Warna</p>
+                      <p class="font-semibold text-slate-800">{candidate.color ?? "-"}</p>
+                    </div>
+                    <div>
+                      <p class="text-xs text-slate-400">Transmisi</p>
+                      <p class="font-semibold text-slate-800">{candidate.transmission ?? "-"}</p>
+                    </div>
+                    <div>
+                      <p class="text-xs text-slate-400">Harga OTR Kredit</p>
+                      <p class="font-semibold text-slate-800">
+                        {candidate.credit_price != null
+                          ? `Rp ${Number(candidate.credit_price).toLocaleString("id-ID")}`
+                          : "-"}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="text-xs text-slate-400">Status Mobil</p>
+                      <p class="font-semibold text-slate-800">{candidate.status ?? "-"}</p>
+                    </div>
+                  </div>
+
+                  <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div class="rounded-lg bg-green-50 p-3">
+                      <p class="text-xs font-bold text-green-800">
+                        DATA COCOK
+                      </p>
+                      {candidate.matches.length > 0 ? (
+                        <ul class="mt-2 list-inside list-disc text-sm text-green-800">
+                          {candidate.matches.map((item: string) => <li>{item}</li>)}
+                        </ul>
+                      ) : (
+                        <p class="mt-2 text-sm text-green-800">Belum ada data pembanding yang cocok.</p>
+                      )}
+                    </div>
+
+                    <div class="rounded-lg bg-red-50 p-3">
+                      <p class="text-xs font-bold text-red-800">
+                        DATA BERBEDA
+                      </p>
+                      {candidate.differences.length > 0 ? (
+                        <ul class="mt-2 list-inside list-disc text-sm text-red-800">
+                          {candidate.differences.map((item: string) => <li>{item}</li>)}
+                        </ul>
+                      ) : (
+                        <p class="mt-2 text-sm text-red-800">Tidak ada perbedaan pada data yang dibandingkan.</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                    <p class="text-xs font-bold text-amber-800">
+                      REKOMENDASI
+                    </p>
+                    <p class="mt-1 text-sm font-semibold text-amber-900">
+                      {candidate.recommendation}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          <p class="mt-5 text-xs text-slate-400">
+            Skor dihitung dari data kendaraan yang tersedia. Perubahan harga,
+            DP, dan odometer tidak dianggap sebagai identitas mobil.
+            Keputusan tetap dilakukan secara manual.
+          </p>
+        </section>
+          </div>
+        </details>
+
+        <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Keputusan Review</h2>
+              <p class="mt-1 text-xs text-slate-500">
+                Pilih tindakan untuk draft Telegram ini.
+              </p>
+            </div>
+            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+              {draft.review_decision ?? "PENDING"}
+            </span>
+          </div>
+
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3">
+              <input
+                type="radio"
+                name="review_decision"
+                value="POST_NEW"
+                checked={draft.review_decision === "POST_NEW"}
+                disabled={!editable}
+                required
+                class="mt-1 accent-red-600"
+              />
+              <span>
+                <strong class="block text-sm text-slate-800">Post Mobil Baru</strong>
+                <span class="text-xs text-slate-500">Buat unit baru di Garage88.</span>
+              </span>
+            </label>
+
+            <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3">
+              <input
+                type="radio"
+                name="review_decision"
+                value="UPDATE_EXISTING"
+                checked={draft.review_decision === "UPDATE_EXISTING"}
+                disabled={!editable}
+                required
+                class="mt-1 accent-red-600"
+              />
+              <span>
+                <strong class="block text-sm text-slate-800">Update Existing</strong>
+                <span class="text-xs text-slate-500">Perbarui data unit LIVE yang dipilih.</span>
+              </span>
+            </label>
+
+            <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3">
+              <input
+                type="radio"
+                name="review_decision"
+                value="IGNORE_REPOST"
+                checked={draft.review_decision === "IGNORE_REPOST"}
+                disabled={!editable}
+                required
+                class="mt-1 accent-red-600"
+              />
+              <span>
+                <strong class="block text-sm text-slate-800">Abaikan Repost & Delete Photos</strong>
+                <span class="text-xs text-slate-500">Tandai sebagai repost untuk ditindaklanjuti.</span>
+              </span>
+            </label>
+
+            <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3">
+              <input
+                type="radio"
+                name="review_decision"
+                value="REVIEW_MANUAL"
+                checked={!draft.review_decision || draft.review_decision === "PENDING" || draft.review_decision === "REVIEW_MANUAL"}
+                disabled={!editable}
+                required
+                class="mt-1 accent-red-600"
+              />
+              <span>
+                <strong class="block text-sm text-slate-800">Review Manual</strong>
+                <span class="text-xs text-slate-500">Simpan draft dan foto untuk diperiksa nanti.</span>
+              </span>
+            </label>
+          </div>
+
+          <label class="mt-4 block text-sm font-semibold text-slate-700">
+            Pilih mobil LIVE untuk Update Existing
+            <select
+              name="decision_car_id"
+              class="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm"
+              disabled={!editable}
+            >
+              <option value="">Pilih kandidat mobil LIVE</option>
+              {duplicateCandidates.map((candidate: any) => (
+                <option
+                  value={candidate.id}
+                  selected={draft.decision_car_id === candidate.id}
+                >
+                  {[
+                    candidate.brand,
+                    candidate.model,
+                    candidate.variant,
+                    candidate.year,
+                    candidate.plate_number,
+                    candidate.branch,
+                  ].filter(Boolean).join(" · ")}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <p class="mt-2 text-xs text-slate-400">
+            Pilihan mobil hanya tersedia dari kandidat hasil deteksi duplikat.
+            Penyimpanan keputusan belum mengubah mobil LIVE atau menghapus foto.
+          </p>
+
+          {editable && (
+            <div class="mt-4 flex justify-end">
+              <button
+                type="submit"
+                name="action"
+                value="save_decision"
+                class="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-700"
+              >
+                Simpan Keputusan
+              </button>
+            </div>
+          )}
+        </section>
+
+        <section class="rounded-xl bg-white p-4 shadow-sm">
+          <h2 class="text-xl font-bold text-slate-900">
+            Identitas Mobil
+          </h2>
+
+          <div class="mt-6 grid gap-5 md:grid-cols-2">
+            <label class={labelClass}>
+              Brand
+              <input class={fieldClass} name="brand" value={draft.brand ?? ""} required disabled={!editable} />
+            </label>
+
+            <label class={labelClass}>
+              Model
+              <input class={fieldClass} name="model" value={draft.model ?? ""} required disabled={!editable} />
+            </label>
+
+            <label class={labelClass}>
+              Variant / Tipe
+              <input class={fieldClass} name="variant" value={draft.variant ?? ""} disabled={!editable} />
+            </label>
+
+            <label class={labelClass}>
+              Tahun
+              <input class={fieldClass} type="number" name="year" value={money(draft.year)} disabled={!editable} />
+            </label>
+
+            <label class={labelClass}>
+              Warna
+              <input class={fieldClass} name="color" value={draft.color ?? ""} disabled={!editable} />
+            </label>
+
+            <label class={labelClass}>
+              Bahan Bakar
+              <select class={fieldClass} name="fuel" disabled={!editable}>
+                <option value="">Pilih bahan bakar</option>
+                {["Bensin", "Diesel", "Hybrid", "Electric Vehicle"].map((item) => (
+                  <option value={item} selected={draft.fuel === item}>{item}</option>
+                ))}
+              </select>
+            </label>
+
+            <label class={labelClass}>
+              Transmisi
+              <input class={fieldClass} name="transmission" value={draft.transmission ?? ""} disabled={!editable} />
+            </label>
+
+            <label class={labelClass}>
+              Kilometer
+              <input class={fieldClass} type="number" min="0" name="odometer" value={money(draft.odometer)} disabled={!editable} />
+            </label>
+          </div>
+        </section>
+
+        <section class="rounded-xl bg-white p-4 shadow-sm">
+          <h2 class="text-xl font-bold text-slate-900">
+            Harga Mobil
+          </h2>
+
+          <div class="mt-6 grid gap-5 md:grid-cols-3">
+            <label class={labelClass}>
+              OTR Kredit (Rp)
+              <input class={fieldClass} type="number" min="0" name="credit_price" value={money(draft.credit_price)} disabled={!editable} />
+            </label>
+
+            <label class={labelClass}>
+              Harga Cash (Rp)
+              <input class={fieldClass} type="number" min="0" name="cash_price" value={money(draft.cash_price)} disabled={!editable} />
+            </label>
+
+            <label class={labelClass}>
+              DP (Rp)
+              <input class={fieldClass} type="number" min="0" name="dp" value={money(draft.dp)} disabled={!editable} />
+            </label>
+          </div>
+
+          <label class="mt-5 flex items-center gap-3 text-sm font-semibold text-slate-700">
+            <input
+              type="checkbox"
+              name="cash_only"
+              checked={draft.cash_only === true}
+              disabled={!editable}
+              class="h-5 w-5 rounded border-slate-300 text-red-600"
+            />
+            Cash Only
+          </label>
+        </section>
+
+        <section class="rounded-xl bg-white p-4 shadow-sm">
+          <h2 class="text-xl font-bold text-slate-900">
+            Informasi Administrasi
+          </h2>
+
+          <div class="mt-6 grid gap-5 md:grid-cols-2">
+            <label class={labelClass}>
+              Nomor Polisi
+              <input class={fieldClass} name="plate_number" value={draft.plate_number ?? ""} disabled={!editable} />
+            </label>
+
+            <label class={labelClass}>
+              Pajak Berlaku Sampai
+              <input class={fieldClass} name="tax_valid_until" value={draft.tax_valid_until ?? ""} placeholder="Contoh: 12-2027" disabled={!editable} />
+            </label>
+
+            <label class={labelClass}>
+              Cabang
+              <select class={fieldClass} name="branch" disabled={!editable}>
+                <option value="">Pilih cabang</option>
+                {branches.map((branch) => (
+                  <option value={branch} selected={draft.branch === branch}>{branch}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <label class={`${labelClass} mt-5 block`}>
+            Deskripsi
+            <textarea
+              class={fieldClass}
+              name="description"
+              rows="12"
+              disabled={!editable}
+            >{draft.description ?? draft.parsed_data?.description ?? descriptionFallback}</textarea>
+          </label>
+        </section>
+
+        <section class="rounded-xl bg-white p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">Galeri Foto Mobil</h2>
+              <p class="mt-1 text-sm text-slate-500">
+                Foto Telegram nomor 1 dilewati. Preview dimulai dari foto Telegram nomor 2.
+              </p>
+            </div>
+            <div class="rounded-xl bg-slate-100 px-4 py-2 text-sm">
+              <strong>{previewImages.length}</strong> / 24 foto
+            </div>
+          </div>
+
+          {imagesError && (
+            <p class="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+              Gagal mengambil galeri: {imagesError.message}
+            </p>
+          )}
+
+          {!imagesError && previewImages.length === 0 && (
+            <p class="mt-5 rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">
+              Belum ada foto preview. Foto Telegram nomor 1 memang dilewati.
+            </p>
+          )}
+
+          <div class="mt-5 rounded-lg bg-blue-50 p-3">
+            <p class="text-sm font-bold text-blue-900">Aturan foto ke LIVE</p>
+            <p class="mt-1 text-xs leading-5 text-blue-800">
+              Semua foto staging ditampilkan dan bisa diurutkan. Foto berlabel DIPILIH yang masuk LIVE, maksimal 10 foto pertama berdasarkan urutan setelah drag & drop.
+            </p>
+            <p id="photo-live-counter" class="mt-2 text-xs font-semibold text-blue-900">
+              Total ditandai dipilih: {selectedCount} · Masuk LIVE: {livePhotoCount}/10 foto
+            </p>
+          </div>
+
+          <input
+            type="hidden"
+            id="photo-order"
+            name="photo_order"
+            value={JSON.stringify(previewImages.map((image) => image.id))}
+          />
+
+          <div
+            id="all-photo-grid"
+            class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
+          >
+            {previewImages.map((image, index) => (
+              <article
+                data-photo-id={image.id}
+                data-selected={image.is_selected ? "true" : "false"}
+                draggable={editable}
+                class:list={[
+                  "photo-sort-item overflow-hidden rounded-xl border-2 bg-white",
+                  editable ? "cursor-grab active:cursor-grabbing" : "",
+                  liveSelectedIds.has(image.id) ? "border-green-200" : "border-slate-200",
+                ]}
+              >
+                {image.r2_public_url ? (
+                  <a href={image.r2_public_url} target="_blank" rel="noopener noreferrer">
+                    <img
+                      src={image.r2_public_url}
+                      alt={`Foto staging ${index + 1}`}
+                      loading="lazy"
+                      class="aspect-[4/3] w-full bg-slate-100 object-cover"
+                    />
+                  </a>
+                ) : (
+                  <div class="flex aspect-[4/3] items-center justify-center bg-slate-100 text-xs text-slate-400">
+                    Foto belum tersedia
+                  </div>
+                )}
+                <div class="space-y-2 p-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-bold text-slate-800">
+                      Urutan <span class="photo-order-number">{index + 1}</span>
+                    </span>
+                    {liveSelectedIds.has(image.id) ? (
+                      <span class="photo-selection-badge rounded-full bg-green-100 px-2 py-1 text-[10px] font-bold text-green-700">DIPILIH · LIVE</span>
+                    ) : image.is_selected ? (
+                      <span class="photo-selection-badge rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-700">CADANGAN · BATAS 10</span>
+                    ) : (
+                      <span class="photo-selection-badge rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-500">CADANGAN</span>
+                    )}
+                  </div>
+                  <p class="text-xs text-slate-500">Telegram #{image.photo_sequence} · Upload: {image.upload_status}</p>
+                  {image.file_size != null && (
+                    <p class="text-xs text-slate-400">{(image.file_size / 1024).toFixed(1)} KB</p>
+                  )}
+                  {image.error_message && <p class="text-xs text-red-600">{image.error_message}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {editable && previewImages.length > 1 && (
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p class="text-xs text-slate-500">Tarik kartu foto untuk mengubah urutan seluruh foto staging.</p>
+              <button
+                type="submit"
+                name="action"
+                value="save_photo_order"
+                class="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-slate-700"
+              >
+                Simpan Urutan Foto
+              </button>
+            </div>
+          )}
+
+          <script>
+            const photoGrid = document.getElementById("all-photo-grid");
+            const photoOrderInput = document.getElementById("photo-order");
+            let draggedPhoto = null;
+
+            const refreshPhotoOrder = () => {
+              if (!photoGrid || !photoOrderInput) return;
+              const cards = Array.from(photoGrid.querySelectorAll("[data-photo-id]"));
+              photoOrderInput.value = JSON.stringify(cards.map((card) => card.dataset.photoId));
+
+              let liveSelected = 0;
+              let totalSelected = 0;
+
+              cards.forEach((card, index) => {
+                const number = card.querySelector(".photo-order-number");
+                if (number) number.textContent = String(index + 1);
+
+                const selected = card.dataset.selected === "true";
+                const badge = card.querySelector(".photo-selection-badge");
+                if (!badge) return;
+
+                if (!selected) {
+                  badge.textContent = "CADANGAN";
+                  badge.className = "photo-selection-badge rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-500";
+                  card.classList.remove("border-green-200", "border-amber-200");
+                  card.classList.add("border-slate-200");
+                  return;
+                }
+
+                totalSelected++;
+                if (liveSelected < 10) {
+                  liveSelected++;
+                  badge.textContent = "DIPILIH · LIVE";
+                  badge.className = "photo-selection-badge rounded-full bg-green-100 px-2 py-1 text-[10px] font-bold text-green-700";
+                  card.classList.remove("border-amber-200", "border-slate-200");
+                  card.classList.add("border-green-200");
+                } else {
+                  badge.textContent = "CADANGAN · BATAS 10";
+                  badge.className = "photo-selection-badge rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-700";
+                  card.classList.remove("border-green-200", "border-slate-200");
+                  card.classList.add("border-amber-200");
+                }
+              });
+
+              const counter = document.getElementById("photo-live-counter");
+              if (counter) counter.textContent = `Total ditandai dipilih: ${totalSelected} · Masuk LIVE: ${Math.min(totalSelected, 10)}/10 foto`;
+            };
+
+            if (photoGrid && photoOrderInput) {
+              photoGrid.addEventListener("dragstart", (event) => {
+                const target = event.target;
+                if (!(target instanceof Element)) return;
+                draggedPhoto = target.closest("[data-photo-id]");
+                if (!draggedPhoto) return;
+                event.dataTransfer?.setData("text/plain", draggedPhoto.dataset.photoId || "");
+                if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+              });
+
+              photoGrid.addEventListener("dragover", (event) => {
+                event.preventDefault();
+                if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+              });
+
+              photoGrid.addEventListener("drop", (event) => {
+                event.preventDefault();
+                const target = event.target;
+                if (!(target instanceof Element) || !draggedPhoto) return;
+                const targetCard = target.closest("[data-photo-id]");
+                if (!targetCard || targetCard === draggedPhoto) return;
+                const rect = targetCard.getBoundingClientRect();
+                const insertAfter = event.clientY > rect.top + rect.height / 2;
+                targetCard.parentElement?.insertBefore(
+                  draggedPhoto,
+                  insertAfter ? targetCard.nextSibling : targetCard
+                );
+                draggedPhoto = null;
+                refreshPhotoOrder();
+              });
+
+              photoGrid.addEventListener("dragend", () => {
+                draggedPhoto = null;
+                refreshPhotoOrder();
+              });
+
+              refreshPhotoOrder();
+            }
+          </script>
+        </section>
+
+        <details class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 p-4">
+            <span class="text-sm font-bold text-slate-800">
+              Lihat Sumber Telegram
+              <span class="ml-2 text-xs font-normal text-slate-400">
+                Deskripsi asli dan informasi parser
+              </span>
+            </span>
+            <span class="text-sm text-slate-500">⌄</span>
+          </summary>
+          <div class="border-t border-slate-100 p-4">
+
+          <h2 class="text-xl font-bold text-slate-900">
+            Sumber Telegram
+          </h2>
+
+          <p class="mt-4 text-sm text-slate-500">
+            Deskripsi asli yang diterima dari Telegram:
+          </p>
+
+          <pre class="mt-3 whitespace-pre-wrap rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">{draft.raw_description ?? "-"}</pre>
+
+          <div class="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+            <p><span class="text-slate-400">Parser:</span> <strong>{draft.parser_status}</strong></p>
+            <p><span class="text-slate-400">Confidence:</span> <strong>{draft.parser_confidence ?? "-"}</strong></p>
+          </div>
+
+          {draft.parser_warnings?.length > 0 && (
+            <div class="mt-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+              <strong>Parser warnings</strong>
+              <ul class="mt-2 list-inside list-disc">
+                {draft.parser_warnings.map((warning: string) => <li>{warning}</li>)}
+              </ul>
+            </div>
+          )}
+          </div>
+        </details>
+
+        {editable && (
+          <div class="flex flex-wrap justify-end gap-3">
+            <a
+              href={`/admin/telegram-review?key=${ADMIN_KEY}`}
+              class="rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Batal
+            </a>
+
+            <button
+              type="submit"
+              class="rounded-xl bg-red-600 px-8 py-3 font-bold text-white hover:bg-red-700"
+            >
+              Simpan Perubahan
+            </button>
+          </div>
+        )}
+
+      </form>
+    </div>
+  </section>
+</MainLayout>
