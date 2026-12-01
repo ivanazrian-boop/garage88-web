@@ -656,60 +656,6 @@ const cacheVersion =
 
 
                       <!-- ================================== -->
-                      <!-- PHOTOROOM SOURCE 2 -->
-                      <!-- ================================== -->
-
-                      <div class="min-w-0">
-
-                        <p class="mb-2 whitespace-nowrap text-[10px] font-bold text-slate-500">
-                          PHOTOROOM 2
-                        </p>
-
-                        <label class="group relative block h-28 w-20 cursor-pointer">
-
-                          {
-                            car.cover_source_image_url_2 ? (
-                              <img
-                                src={`${car.cover_source_image_url_2}?v=${cacheVersion}`}
-                                alt="PhotoRoom 2"
-                                class="h-28 w-20 rounded-lg border border-slate-200 object-cover transition group-hover:opacity-70"
-                              />
-                            ) : (
-                              <div class="flex h-28 w-20 items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 px-1 text-center text-[9px] font-semibold leading-tight text-slate-400">
-                                UPLOAD
-                                <br />
-                                PHOTOROOM 2
-                              </div>
-                            )
-                          }
-
-                          <input
-                            type="file"
-                            accept="image/*"
-                            data-cover-source-upload={car.id}
-                            data-cover-source-slot="2"
-                            class="hidden"
-                          />
-
-                        </label>
-
-                        {
-                          car.cover_source_image_url_2 && (
-                            <a
-                              href={`${car.cover_source_image_url_2}?v=${cacheVersion}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              class="mt-1 inline-block text-[10px] font-semibold text-slate-500 hover:text-slate-900 hover:underline"
-                            >
-                              View Image
-                            </a>
-                          )
-                        }
-
-                      </div>
-
-
-                      <!-- ================================== -->
                       <!-- META COVER -->
                       <!-- ================================== -->
 
