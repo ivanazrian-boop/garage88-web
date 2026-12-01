@@ -85,9 +85,26 @@ if (Astro.request.method === "POST") {
         }
       );
 
-      let sortOrder = 1;
-      let uploaded = 0;
-      let failed = false;
+      const { data: existingImages, error: existingImagesError } =
+  await supabaseAdmin
+    .from("car_images")
+    .select("sort_order")
+    .eq("car_id", carId)
+    .order("sort_order", { ascending: false })
+    .limit(1);
+
+if (existingImagesError) {
+  throw new Error(
+    `Gagal membaca urutan foto sebelumnya: ${existingImagesError.message}`
+  );
+}
+
+let sortOrder =
+  (existingImages?.[0]?.sort_order ?? 0) + 1;
+
+let uploaded = 0;
+let failed = false;
+   
 
       for (const file of files) {
         if (!file.size) continue;
