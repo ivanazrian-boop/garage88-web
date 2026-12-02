@@ -590,7 +590,9 @@ export function buildGarage88IgCoverHtml(
 
 
 
-  const fullNameWithYear = [fullName, year]
+  const brand = normalizeText(car.brand).toUpperCase();
+
+  const fullNameWithYear = [brand, fullName, year]
 
     .filter(Boolean)
 
