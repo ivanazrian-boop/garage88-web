@@ -892,22 +892,20 @@ export function buildGarage88MetaSquareHtml(
     }
   }
 
-  for (let count = 1; count <= Math.min(3, words.length); count++) {
+  const fullWidth = measure(words.join(" "));
+  const minLineCount = fullWidth <= MAX_WIDTH ? 1 : 2;
+  for (let count = minLineCount; count <= Math.min(3, words.length); count++) {
     makePartitions(0, [], count);
   }
 
   let best = null;
   for (const lines of candidates) {
     const widths = lines.map(measure);
-    const sizes = widths.map(width => Math.min(BASE_SIZE, MAX_WIDTH * BASE_SIZE / width));
-    const smallestSize = Math.min(...sizes);
-    if (smallestSize < MIN_SIZE) continue;
-
-    const largestWidth = Math.max(...widths);
-    const smallestWidth = Math.min(...widths);
-    const imbalance = largestWidth ? (largestWidth - smallestWidth) / largestWidth : 0;
-    const score = smallestSize - imbalance * 8 - (lines.length - 1) * 1.5;
-
+    // Match each line's rendered width to the shortest line, capped at 85% canvas.
+    const targetWidth = Math.min(MAX_WIDTH, Math.min(...widths));
+    const sizes = widths.map(width => BASE_SIZE * targetWidth / width);
+    if (sizes.some(size => size < MIN_SIZE)) continue;
+    const score = targetWidth - (lines.length - 1) * 2;
     if (!best || score > best.score) best = { lines, sizes, score };
   }
 
@@ -933,6 +931,7 @@ export function buildGarage88MetaSquareHtml(
 
     hero.appendChild(row);
   });
+  hero.dataset.layoutReady = "true";
 })();
 </script>
 

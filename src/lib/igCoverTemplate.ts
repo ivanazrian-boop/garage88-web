@@ -1124,7 +1124,10 @@ export function buildGarage88IgCoverHtml(
 (async function () {
   var hero = document.getElementById("balanced-hero-title");
   if (!hero) return;
-  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  if (document.fonts && document.fonts.load) {
+    await document.fonts.load('400 116px "Archivo Black Local"');
+    await document.fonts.ready;
+  }
 
   var words = (hero.dataset.title || "").trim().split(/\\s+/).filter(Boolean);
   var year = hero.dataset.year || "";
@@ -1156,41 +1159,38 @@ export function buildGarage88IgCoverHtml(
       lines.pop();
     }
   }
-  for (var count = 1; count <= Math.min(3, words.length); count++) {
+
+  var fullWidth = measure(words.join(" "));
+  var minLineCount = fullWidth <= maxWidth ? 1 : 2;
+  for (var count = minLineCount; count <= Math.min(3, words.length); count++) {
     buildPartitions(0, [], count);
   }
 
   var best = null;
   candidates.forEach(function (lines) {
     var widths = lines.map(measure);
-    var widest = Math.max.apply(null, widths);
-    var narrowest = Math.min.apply(null, widths);
-    var requiredSize = baseSize * Math.min(1, maxWidth / widest);
-    if (requiredSize < minSize) return;
-    var balance = widest / Math.max(1, narrowest);
-    // Prefer fewer lines when equally readable; balance line widths within each layout.
-    var score = balance + (lines.length - 1) * 0.025;
-    if (!best || score < best.score) best = { lines: lines, widths: widths, widest: widest, score: score };
+    var targetWidth = Math.min(maxWidth, Math.min.apply(null, widths));
+    var sizes = widths.map(function (width) { return baseSize * targetWidth / width; });
+    if (sizes.some(function (size) { return size < minSize; })) return;
+    // Prefer the partition that allows the largest shared visual line width.
+    var score = targetWidth - (lines.length - 1) * 2;
+    if (!best || score > best.score) {
+      best = { lines: lines, widths: widths, sizes: sizes, targetWidth: targetWidth, score: score };
+    }
   });
 
   if (!best) {
-    var fallback = words.slice(0, -1);
-    var last = words[words.length - 1];
-    best = { lines: [fallback.join(" "), last].filter(Boolean) };
-    best.widths = best.lines.map(measure);
-    best.widest = Math.max.apply(null, best.widths);
+    var fallback = [words.slice(0, -1).join(" "), words[words.length - 1]].filter(Boolean);
+    var widths = fallback.map(measure);
+    var targetWidth = Math.min(maxWidth, Math.min.apply(null, widths));
+    best = { lines: fallback, sizes: widths.map(function (width) { return Math.max(minSize, baseSize * targetWidth / width); }) };
   }
 
-  var targetWidth = Math.min(maxWidth, best.widest);
   hero.innerHTML = "";
-
-  best.lines.forEach(function (line) {
-    var width = measure(line);
-    var fontSize = Math.max(minSize, Math.min(baseSize, baseSize * targetWidth / width));
+  best.lines.forEach(function (line, lineIndex) {
     var row = document.createElement("div");
     row.className = "hero-line";
-    row.style.setProperty("--line-size", fontSize + "px");
-
+    row.style.setProperty("--line-size", best.sizes[lineIndex] + "px");
     line.split(" ").forEach(function (word, index) {
       if (index) row.appendChild(document.createTextNode(" "));
       var span = document.createElement("span");
@@ -1200,6 +1200,7 @@ export function buildGarage88IgCoverHtml(
     });
     hero.appendChild(row);
   });
+  hero.dataset.layoutReady = "true";
 })();
 </script>
 
