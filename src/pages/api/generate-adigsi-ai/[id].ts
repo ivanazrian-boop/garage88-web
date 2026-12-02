@@ -249,59 +249,42 @@ No purple lighting.
 No neon lighting.
 No colored lighting.
 
-6. FLOOR - PREMIUM SILVER GREY GLOSSY STUDIO FLOOR
+6. FLOOR - PREMIUM SILVER GREY SATIN STUDIO FLOOR
 
-Create a smooth medium silver grey glossy studio floor.
+Create a smooth medium silver grey studio floor.
+
+Use a refined satin-gloss finish, not a mirror finish.
+
+The floor should look clean, premium and softly reflective,
+with a natural matte-satin appearance.
 
 The floor color should visually match
 the silver grey background.
 
-Create a seamless professional photography studio
-environment.
+7. REFLECTION - EXTREMELY SUBTLE
 
-Use a refined satin-gloss finish.
+Keep vehicle reflection extremely faint and minimal.
 
-The floor should have a realistic subtle reflection
-of the original vehicle.
+Only allow a very soft, low-opacity reflection
+directly beneath the tires and lower vehicle body.
 
-Maintain natural contact shadows directly
-beneath the tires.
+Reflection should fade quickly into the floor
+and must not extend far below the vehicle.
 
-The floor should remain clean, smooth and uncluttered.
+The reflection must be barely noticeable
+and must never compete with the actual vehicle.
 
-Do not create a pure white floor.
+Prioritize realistic tire contact shadows
+over vehicle reflection.
 
-Do not create a black floor.
-
-Do not create an excessively reflective mirror floor.
-
-7. REFLECTION - NATURAL AND CONTROLLED
-
-Maintain a subtle realistic vehicle reflection
-on the glossy silver grey floor.
-
-The reflection must remain soft and natural.
-
-Preserve the original reflection characteristics
-and contact shadows as much as possible.
-
-Do not significantly increase reflection intensity.
-
-Do not extend the reflection beyond its natural appearance.
-
-The reflection should show a soft continuation
-of the vehicle beneath the tires and lower body.
-
-Use low-opacity reflections with smooth fading.
-
-The reflection must blend naturally
-into the silver grey floor.
-
-No sharp mirror reflection.
-No duplicated vehicle.
-No second vehicle.
-No exaggerated reflection.
-No artificial reflected objects.
+ABSOLUTELY NO:
+- Full vehicle reflection.
+- Mirror-like reflection.
+- Strong or sharp reflection.
+- Inverted duplicate image of the vehicle.
+- Long reflection extending across the floor.
+- Wet or polished mirror floor appearance.
+- Artificial reflected objects.
 
 8. CONTACT SHADOW
 
