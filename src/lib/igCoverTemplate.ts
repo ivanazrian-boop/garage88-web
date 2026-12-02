@@ -742,9 +742,8 @@ export function buildGarage88IgCoverHtml(
 
   .hero-line {
     width: 100%;
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
+    display: block;
+    text-align: center;
     white-space: nowrap;
     line-height: .88;
     margin-bottom: 4px;

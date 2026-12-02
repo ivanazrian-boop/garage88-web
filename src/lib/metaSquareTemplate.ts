@@ -503,9 +503,8 @@ export function buildGarage88MetaSquareHtml(
   }
 
   .hero-line {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
+    display: block;
+    text-align: center;
     width: 100%;
     max-width: 918px;
     margin: 0 auto 4px;
