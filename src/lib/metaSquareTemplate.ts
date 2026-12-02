@@ -285,167 +285,12 @@ function buildHeroTitle(car: MetaCoverCar): string {
 
 
 /* =====================================================
+   HERO WORDS
+===================================================== */
 
-   SPLIT HERO
-
-\===================================================== */
-
-
-
-function splitHeroLines(title: string) {
-
-  const words = title
-
-    .trim()
-
-    .split(/\s+/)
-
-    .filter(Boolean);
-
-
-
-  if (words.length <= 1) {
-
-    return {
-
-      line1: title,
-
-      line2: "",
-
-      lineCount: 1,
-
-    };
-
-  }
-
-
-
-  if (title.length <= 11) {
-
-    return {
-
-      line1: title,
-
-      line2: "",
-
-      lineCount: 1,
-
-    };
-
-  }
-
-
-
-  let bestIndex = 1;
-
-  let bestScore = Infinity;
-
-
-
-  for (let i = 1; i < words.length; i++) {
-
-    const a = words.slice(0, i).join(" ");
-
-    const b = words.slice(i).join(" ");
-
-
-
-    const score = Math.abs(a.length - b.length);
-
-
-
-    if (score < bestScore) {
-
-      bestScore = score;
-
-      bestIndex = i;
-
-    }
-
-  }
-
-
-
-  const line1 = words.slice(0, bestIndex).join(" ");
-
-  const line2 = words.slice(bestIndex).join(" ");
-
-
-
-  return {
-
-    line1,
-
-    line2,
-
-    lineCount: 2,
-
-  };
-
+function splitHeroLines(title: string): string[] {
+  return title.trim().split(/\\s+/).filter(Boolean);
 }
-
-
-
-/* =====================================================
-
-   HERO FONT SIZE
-
-\===================================================== */
-
-
-
-function getHeroFontSize(
-
-  heroLines: {
-
-    line1: string;
-
-    line2: string;
-
-    lineCount: number;
-
-  },
-
-  year: string
-
-): number {
-
-  const lastLine =
-
-    heroLines.lineCount === 2
-
-      ? [heroLines.line2, year].filter(Boolean).join(" ")
-
-      : [heroLines.line1, year].filter(Boolean).join(" ");
-
-
-
-  const longest = Math.max(
-
-    heroLines.line1.length,
-
-    lastLine.length
-
-  );
-
-
-
-  if (longest <= 10) return 94;
-
-  if (longest <= 14) return 86;
-
-  if (longest <= 18) return 78;
-
-  if (longest <= 22) return 70;
-
-  if (longest <= 27) return 63;
-
-
-
-  return 56;
-
-}
-
 
 
 /* =====================================================
@@ -473,24 +318,12 @@ export function buildGarage88MetaSquareHtml(
   const badgeBackground = fontMode === "white" ? "#111111" : "#ffffff";
 
   const heroTitle = buildHeroTitle(car);
-
-  const heroLines = splitHeroLines(heroTitle);
-
-
-
   const year = car.year ? String(car.year) : "";
-
-
-
-  const heroFontSize = getHeroFontSize(
-
-    heroLines,
-
-    year
-
-  );
-
-
+  const titleWords = splitHeroLines(heroTitle);
+  const heroWords = [
+    ...titleWords,
+    ...(year && !titleWords.includes(year) ? [year] : []),
+  ];
 
   const cashOnly = car.cash_only === true;
 
@@ -536,38 +369,9 @@ export function buildGarage88MetaSquareHtml(
 
 
 
-  const headerTop =
-
-    heroLines.lineCount === 2
-
-      ? 150
-
-      : 180;
-
-
-
-  // Naik 20px dari posisi sebelumnya
-
-  const specTop =
-
-    heroLines.lineCount === 2
-
-      ? 345
-
-      : 280;
-
-
-
-  // Naik 23px dari posisi sebelumnya
-
-  const dividerTop =
-
-    heroLines.lineCount === 2
-
-      ? 430
-
-      : 380;
-
+  const headerTop = 150;
+  const specTop = 345;
+  const dividerTop = 430;
 
 
   return `
@@ -687,106 +491,35 @@ export function buildGarage88MetaSquareHtml(
 
 
   .hero {
-
     width: 100%;
-
     font-family: "Archivo", Arial, sans-serif;
-
-    font-size: ${heroFontSize}px;
-
+    font-size: 94px;
     font-weight: 800;
-
     line-height: .88;
-
     letter-spacing: -2px;
-
     color: #000000;
-
     text-transform: uppercase;
-
+    text-align: center;
   }
-
-
 
   .hero-line {
-
-    display: block;
-
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
     width: 100%;
-
+    max-width: 918px;
+    margin: 0 auto 4px;
     white-space: nowrap;
-
     text-align: center;
-
+    font-size: var(--line-size, 94px);
+    line-height: .88;
   }
-
-
-
-  .hero-line-single {
-
-    display: flex;
-
-    align-items: baseline;
-
-    justify-content: center;
-
-    gap: 22px;
-
-    white-space: nowrap;
-
-  }
-
-
-
-  .hero-line-bottom {
-
-    display: flex;
-
-    align-items: baseline;
-
-    justify-content: center;
-
-    gap: 22px;
-
-    white-space: nowrap;
-
-    margin-top: 4px;
-
-  }
-
-
 
   .year-inline {
-
     display: inline-block;
-
-    flex: 0 0 auto;
-
-    font-family: inherit;
-
-    font-size: 1em;
-
-    font-weight: inherit;
-
-    line-height: inherit;
-
-    letter-spacing: inherit;
-
     color: #7f8ea3;
-
     white-space: nowrap;
-
   }
-
-
-
-  /* ===================================================
-
-     PRICE + KM
-
-  \=================================================== */
-
-
 
   .spec-row {
 
@@ -1018,95 +751,12 @@ export function buildGarage88MetaSquareHtml(
 
     <div class="header-block">
 
-      <div class="hero">
-
-
-
-        ${
-
-          heroLines.lineCount === 2
-
-            ? `
-
-              <div class="hero-line">
-
-                ${esc(heroLines.line1)}
-
-              </div>
-
-
-
-              <div class="hero-line hero-line-bottom">
-
-                <span>
-
-                  ${esc(heroLines.line2)}
-
-                </span>
-
-
-
-                ${
-
-                  year
-
-                    ? `
-
-                      <span class="year-inline">
-
-                        ${esc(year)}
-
-                      </span>
-
-                    `
-
-                    : ""
-
-                }
-
-              </div>
-
-            `
-
-            : `
-
-              <div class="hero-line hero-line-single">
-
-                <span>
-
-                  ${esc(heroLines.line1)}
-
-                </span>
-
-
-
-                ${
-
-                  year
-
-                    ? `
-
-                      <span class="year-inline">
-
-                        ${esc(year)}
-
-                      </span>
-
-                    `
-
-                    : ""
-
-                }
-
-              </div>
-
-            `
-
-        }
-
-
-
-      </div>
+      <div
+        class="hero"
+        id="balanced-meta-hero"
+        data-words="${esc(heroWords.join(" "))}"
+        data-year="${esc(year)}"
+      ></div>
 
     </div>
 
@@ -1201,6 +851,91 @@ export function buildGarage88MetaSquareHtml(
 
 
   </div>
+
+<script>
+(async function () {
+  const hero = document.getElementById("balanced-meta-hero");
+  if (!hero) return;
+
+  if (document.fonts && document.fonts.load) {
+    await document.fonts.load('800 94px "Archivo"');
+    await document.fonts.ready;
+  }
+
+  const words = (hero.dataset.words || "").trim().split(/\\s+/).filter(Boolean);
+  const year = hero.dataset.year || "";
+  if (!words.length) return;
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  const BASE_SIZE = 94;
+  const MIN_SIZE = 54;
+  const MAX_WIDTH = 918;
+  const LETTER_SPACING = -2;
+
+  function measure(text) {
+    ctx.font = "800 " + BASE_SIZE + 'px "Archivo", Arial';
+    return Math.max(1, ctx.measureText(text).width +
+      Math.max(0, text.length - 1) * LETTER_SPACING);
+  }
+
+  const candidates = [];
+  function makePartitions(start, current, lineCount) {
+    if (current.length === lineCount) {
+      if (start === words.length) candidates.push([...current]);
+      return;
+    }
+    const remaining = lineCount - current.length;
+    for (let end = start + 1; end <= words.length - remaining + 1; end++) {
+      current.push(words.slice(start, end).join(" "));
+      makePartitions(end, current, lineCount);
+      current.pop();
+    }
+  }
+
+  for (let count = 1; count <= Math.min(3, words.length); count++) {
+    makePartitions(0, [], count);
+  }
+
+  let best = null;
+  for (const lines of candidates) {
+    const widths = lines.map(measure);
+    const sizes = widths.map(width => Math.min(BASE_SIZE, MAX_WIDTH * BASE_SIZE / width));
+    const smallestSize = Math.min(...sizes);
+    if (smallestSize < MIN_SIZE) continue;
+
+    const largestWidth = Math.max(...widths);
+    const smallestWidth = Math.min(...widths);
+    const imbalance = largestWidth ? (largestWidth - smallestWidth) / largestWidth : 0;
+    const score = smallestSize - imbalance * 8 - (lines.length - 1) * 1.5;
+
+    if (!best || score > best.score) best = { lines, sizes, score };
+  }
+
+  if (!best) {
+    const line = words.join(" ");
+    const width = measure(line);
+    best = { lines: [line], sizes: [Math.max(MIN_SIZE, Math.min(BASE_SIZE, MAX_WIDTH * BASE_SIZE / width))] };
+  }
+
+  hero.replaceChildren();
+  best.lines.forEach((line, index) => {
+    const row = document.createElement("div");
+    row.className = "hero-line";
+    row.style.setProperty("--line-size", String(best.sizes[index]) + "px");
+
+    line.split(" ").forEach((word, wordIndex) => {
+      if (wordIndex) row.appendChild(document.createTextNode(" "));
+      const span = document.createElement("span");
+      span.textContent = word;
+      if (year && word === year) span.className = "year-inline";
+      row.appendChild(span);
+    });
+
+    hero.appendChild(row);
+  });
+})();
+</script>
 
 </body>
 

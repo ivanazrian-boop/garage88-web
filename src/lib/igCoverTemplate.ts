@@ -410,122 +410,12 @@ function buildHeroTitle(car: IgCoverCar): string {
 
 
 
-function splitHeroLines(title: string): {
-
-  line1: string;
-
-  line2: string;
-
-  lineCount: 1 | 2;
-
-} {
-
-  const clean = normalizeText(title).toUpperCase();
-
-
-
-  const words = clean.split(/\s+/).filter(Boolean);
-
-
-
-  if (words.length <= 1 || clean.length <= 12) {
-
-    return {
-
-      line1: clean,
-
-      line2: "",
-
-      lineCount: 1,
-
-    };
-
-  }
-
-
-
-  let bestIndex = 1;
-
-  let bestScore = Infinity;
-
-
-
-  for (let i = 1; i < words.length; i++) {
-
-    const first = words.slice(0, i).join(" ");
-
-    const second = words.slice(i).join(" ");
-
-
-
-    const difference = Math.abs(first.length - second.length);
-
-    const penalty = second.length > first.length + 6 ? 3 : 0;
-
-    const score = difference + penalty;
-
-
-
-    if (score < bestScore) {
-
-      bestScore = score;
-
-      bestIndex = i;
-
-    }
-
-  }
-
-
-
-  return {
-
-    line1: words.slice(0, bestIndex).join(" "),
-
-    line2: words.slice(bestIndex).join(" "),
-
-    lineCount: 2,
-
-  };
-
+function splitHeroLines(title: string): string[] {
+  return normalizeText(title)
+    .toUpperCase()
+    .split(/\s+/)
+    .filter(Boolean);
 }
-
-
-
-/* =====================================================
-
-   HERO FONT SIZE
-
-   \===================================================== */
-
-
-
-function getHeroFontSize(
-  heroLines: {
-    line1: string;
-    line2: string;
-    lineCount: 1 | 2;
-  },
-  year: string
-): number {
-  const lastLine =
-    heroLines.lineCount === 2
-      ? [heroLines.line2, year].filter(Boolean).join(" ")
-      : [heroLines.line1, year].filter(Boolean).join(" ");
-
-  const longest = Math.max(
-    heroLines.line1.length,
-    lastLine.length
-  );
-
-  if (longest <= 10) return 116;
-  if (longest <= 16) return 96;
-  if (longest <= 24) return 76;
-  if (longest <= 30) return 62;
-
-  return 54;
-}
-
 
 
 /* =====================================================
@@ -642,21 +532,15 @@ export function buildGarage88IgCoverHtml(
 
   const heroTitle = buildHeroTitle(car);
 
-  const heroLines = splitHeroLines(heroTitle);
-
-
-
   const year = car.year ? String(car.year) : "";
 
+  const heroWords = splitHeroLines(heroTitle);
 
+  if (year && !heroWords.includes(year)) {
+    heroWords.push(year);
+  }
 
-  const heroFontSize = getHeroFontSize(heroLines, year);
-
-
-
-  const headerTop =
-
-    heroLines.lineCount === 2 ? 190 : 215;
+  const headerTop = 190;
 
 
 
@@ -845,103 +729,32 @@ export function buildGarage88IgCoverHtml(
 
 
   .hero {
-
     width: 100%;
-
     font-family: "Archivo Black Local", "Arial Black", Arial, Helvetica, sans-serif;
-
-    font-size: ${heroFontSize}px;
-
     font-weight: 400;
-
     line-height: .88;
-
     letter-spacing: -3px;
-
     color: #000000;
-
     text-transform: uppercase;
-
-  }
-
-
-
-  /* Give the top headline a broader, heavier display look without moving its box. */
-  .hero {
     transform: scaleX(1.035);
     transform-origin: center center;
   }
 
   .hero-line {
-
     width: 100%;
-
-    display: block;
-
-    text-align: center;
-
-    white-space: nowrap;
-
-  }
-
-
-
-  .hero-line-single {
-
     display: flex;
-
     align-items: baseline;
-
     justify-content: center;
-
-    gap: 24px;
-
     white-space: nowrap;
-
+    line-height: .88;
+    margin-bottom: 4px;
+    font-size: var(--line-size, 116px);
   }
-
-
-
-  .hero-line-bottom {
-
-    display: flex;
-
-    align-items: baseline;
-
-    justify-content: center;
-
-    gap: 24px;
-
-    margin-top: 4px;
-
-    white-space: nowrap;
-
-  }
-
-
 
   .year-inline {
-
-    display: inline-block;
-
-    flex: 0 0 auto;
-
-    font-family: inherit;
-
-    font-size: 1em;
-
-    font-weight: inherit;
-
-    line-height: inherit;
-
-    letter-spacing: inherit;
-
     color: #7f8ea3;
-
     white-space: nowrap;
-
   }
-
 
 
   /* ===================================================
@@ -1225,63 +1038,12 @@ export function buildGarage88IgCoverHtml(
 
   <div class="header-block">
 
-    <div class="hero">
-
-      ${
-
-        heroLines.lineCount === 2
-
-          ? `
-
-            <div class="hero-line">
-
-              ${esc(heroLines.line1)}
-
-            </div>
-
-
-
-            <div class="hero-line hero-line-bottom">
-
-              <span>${esc(heroLines.line2)}</span>
-
-              ${
-
-                year
-
-                  ? `<span class="year-inline">${esc(year)}</span>`
-
-                  : ""
-
-              }
-
-            </div>
-
-          `
-
-          : `
-
-            <div class="hero-line hero-line-single">
-
-              <span>${esc(heroLines.line1)}</span>
-
-              ${
-
-                year
-
-                  ? `<span class="year-inline">${esc(year)}</span>`
-
-                  : ""
-
-              }
-
-            </div>
-
-          `
-
-      }
-
-    </div>
+    <div
+      class="hero"
+      id="balanced-hero-title"
+      data-title="${esc(heroWords.join(" "))}"
+      data-year="${esc(year)}"
+    ></div>
 
   </div>
 
@@ -1358,6 +1120,89 @@ export function buildGarage88IgCoverHtml(
 </div>
 
 
+
+<script>
+(async function () {
+  var hero = document.getElementById("balanced-hero-title");
+  if (!hero) return;
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+  var words = (hero.dataset.title || "").trim().split(/\\s+/).filter(Boolean);
+  var year = hero.dataset.year || "";
+  if (!words.length) return;
+
+  var canvas = document.createElement("canvas");
+  var ctx = canvas.getContext("2d");
+  var baseSize = 116;
+  var minSize = 54;
+  // 918px visual width, compensating for the existing scaleX(1.035).
+  var maxWidth = 918 / 1.035;
+  var letterSpacing = -3;
+
+  function measure(text) {
+    ctx.font = '400 ' + baseSize + 'px "Archivo Black Local", "Arial Black", Arial';
+    return Math.max(1, ctx.measureText(text).width + Math.max(0, text.length - 1) * letterSpacing);
+  }
+
+  var candidates = [];
+  function buildPartitions(start, lines, count) {
+    if (lines.length === count) {
+      if (start === words.length) candidates.push(lines.slice());
+      return;
+    }
+    var remaining = count - lines.length;
+    for (var end = start + 1; end <= words.length - remaining + 1; end++) {
+      lines.push(words.slice(start, end).join(" "));
+      buildPartitions(end, lines, count);
+      lines.pop();
+    }
+  }
+  for (var count = 1; count <= Math.min(3, words.length); count++) {
+    buildPartitions(0, [], count);
+  }
+
+  var best = null;
+  candidates.forEach(function (lines) {
+    var widths = lines.map(measure);
+    var widest = Math.max.apply(null, widths);
+    var narrowest = Math.min.apply(null, widths);
+    var requiredSize = baseSize * Math.min(1, maxWidth / widest);
+    if (requiredSize < minSize) return;
+    var balance = widest / Math.max(1, narrowest);
+    // Prefer fewer lines when equally readable; balance line widths within each layout.
+    var score = balance + (lines.length - 1) * 0.025;
+    if (!best || score < best.score) best = { lines: lines, widths: widths, widest: widest, score: score };
+  });
+
+  if (!best) {
+    var fallback = words.slice(0, -1);
+    var last = words[words.length - 1];
+    best = { lines: [fallback.join(" "), last].filter(Boolean) };
+    best.widths = best.lines.map(measure);
+    best.widest = Math.max.apply(null, best.widths);
+  }
+
+  var targetWidth = Math.min(maxWidth, best.widest);
+  hero.innerHTML = "";
+
+  best.lines.forEach(function (line) {
+    var width = measure(line);
+    var fontSize = Math.max(minSize, Math.min(baseSize, baseSize * targetWidth / width));
+    var row = document.createElement("div");
+    row.className = "hero-line";
+    row.style.setProperty("--line-size", fontSize + "px");
+
+    line.split(" ").forEach(function (word, index) {
+      if (index) row.appendChild(document.createTextNode(" "));
+      var span = document.createElement("span");
+      span.textContent = word;
+      if (year && word === year) span.className = "year-inline";
+      row.appendChild(span);
+    });
+    hero.appendChild(row);
+  });
+})();
+</script>
 
 </body>
 
