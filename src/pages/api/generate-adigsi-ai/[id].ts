@@ -2,9 +2,22 @@ import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { createClient } from "@supabase/supabase-js";
 
+type R2BucketBinding = {
+  put: (
+    key: string,
+    value: Uint8Array,
+    options?: {
+      httpMetadata?: {
+        contentType?: string;
+        cacheControl?: string;
+      };
+    }
+  ) => Promise<unknown>;
+};
+
 function getRequiredEnv(name: string): string {
   const cloudflareValue =
-    (env as Record<string, unknown>)[name];
+    (env as unknown as Record<string, unknown>)[name];
 
   if (
     typeof cloudflareValue === "string" &&
@@ -14,7 +27,7 @@ function getRequiredEnv(name: string): string {
   }
 
   const localValue =
-    (import.meta.env as Record<string, unknown>)[name];
+    (import.meta.env as unknown as Record<string, unknown>)[name];
 
   if (
     typeof localValue === "string" &&
@@ -43,7 +56,7 @@ export const POST: APIRoute = async ({ params }) => {
       { auth: { persistSession: false } }
     );
 
-    const bindings = env as Record<string, unknown>;
+    const bindings = env as unknown as Record<string, unknown>;
     const bucket = bindings.R2_BUCKET as R2BucketBinding | undefined;
 
     if (!bucket) {
@@ -75,22 +88,24 @@ export const POST: APIRoute = async ({ params }) => {
       );
     }
 
-    const sceneDescription = `
-PREMIUM AUTOMOTIVE ADVERTISING PHOTOGRAPHY.
-PREMIUM DARK CHARCOAL AND BLACK AUTOMOTIVE STUDIO.
+    
+const sceneDescription = `
+PREMIUM LUXURY AUTOMOTIVE COMMERCIAL PHOTOGRAPHY.
+MINIMALIST MEDIUM SILVER GREY AUTOMOTIVE STUDIO.
 
 1. VEHICLE SCALE AND POSITION - CRITICAL
 
-The vehicle must be slightly smaller than a typical close-up
-automotive advertising composition.
-
 Keep the vehicle at a controlled medium-large scale.
 
-Keep the complete vehicle clearly visible.
-Do not crop the vehicle.
+The vehicle must remain completely visible within the frame.
 
-Position the vehicle slightly higher
-within the portrait composition.
+Do not crop any part of the vehicle.
+
+Maintain the original vehicle size, scale and position
+as closely as possible to the source image.
+
+Position the vehicle in the lower-middle portion
+of the portrait composition.
 
 Maintain generous negative space above the vehicle.
 
@@ -98,7 +113,7 @@ Do not enlarge the vehicle.
 Do not create an oversized vehicle.
 Do not create an extreme close-up.
 
-The vehicle should remain naturally grounded
+The vehicle must remain naturally grounded
 on the studio floor.
 
 2. VEHICLE IDENTITY - ABSOLUTELY CRITICAL
@@ -106,28 +121,23 @@ on the studio floor.
 Preserve the exact original vehicle.
 
 Maintain:
-- original body shape
-- original proportions
-- original paint color
-- original wheels
-- original tires
-- original headlights
-- original taillights
-- original grille
-- original badges
-- original windows
-- original mirrors
-- original license plate
-- all original vehicle details
+- Original body shape and proportions.
+- Original paint color.
+- Original wheels and rims.
+- Original tires.
+- Original headlights and taillights.
+- Original grille.
+- Original badges and emblems.
+- Original windows and mirrors.
+- Original license plate.
+- Original door handles.
+- All original vehicle details.
 
 Do not redesign the vehicle.
 Do not replace the vehicle.
 Do not change the vehicle model.
-Do not change the wheels.
-Do not change the headlights.
-Do not change the grille.
-Do not add accessories.
-Do not remove original details.
+Do not modify any vehicle components.
+Do not add or remove accessories.
 Do not change the original paint color.
 
 The vehicle must remain photorealistic
@@ -135,305 +145,258 @@ and highly detailed.
 
 3. CAMERA AND VIEW
 
-Use the same natural front three-quarter
-automotive viewing angle as the source vehicle.
+Maintain the original camera angle and perspective
+from the source vehicle image.
 
-Do not create a different camera angle.
+Preserve the natural front three-quarter
+automotive viewing angle when present.
+
 Do not rotate the vehicle.
+Do not change the viewing direction.
+Do not create a different camera angle.
 Do not dramatically change perspective.
 
-Do not make the vehicle appear closer
-or farther away than necessary.
+The vehicle must look like a real professionally
+photographed automobile.
 
-The vehicle must look like a professionally
-photographed real vehicle.
+4. BACKGROUND - PREMIUM MEDIUM SILVER GREY STUDIO
 
-4. BACKGROUND - DARK AUTOMOTIVE STUDIO WITH SOFT SMOKE
+Create a sophisticated premium automotive
+photography studio with a seamless medium silver grey
+background.
 
-Create a premium dark automotive photography studio.
+The background must have a refined neutral silver grey tone.
 
-The background should be:
-- very dark charcoal
-- near black
-- elegant
-- cinematic
-- smooth
-- premium
+Use a smooth elegant gradient with:
 
-Keep the overall background dark.
+- Medium silver grey in the center.
+- Slightly darker silver grey shading
+  along the LEFT vertical side.
+- Slightly darker silver grey shading
+  along the RIGHT vertical side.
+- A naturally brighter central area.
+- Smooth transitions between all tonal areas.
 
-Add soft atmospheric smoke behind the vehicle
-to create depth and separation.
+The center background must remain MEDIUM SILVER GREY.
 
-The smoke should be approximately 40% LESS DENSE
-than a strong cinematic smoke effect.
+Do not make the center pure white.
 
-The smoke should remain clearly visible,
-but soft, transparent and naturally diffused.
+Do not create an excessively bright background.
 
-Smoke should appear primarily:
-- behind the roof
-- behind the upper body
-- around the left and right sides of the vehicle
+The darker shading on both sides should be subtle,
+balanced and symmetrical.
 
-Keep the center area behind the vehicle
-slightly illuminated by soft atmospheric diffusion,
-but maintain a predominantly dark background.
+Create a realistic professional studio wall
+that transitions naturally into the floor.
 
-The smoke should have:
-- soft edges
-- low opacity
-- natural diffusion
-- subtle grey-charcoal tones
-- realistic studio atmosphere
+Add a subtle horizontal transition
+between the studio wall and glossy floor.
 
-The smoke must remain BEHIND the vehicle.
+The wall-to-floor boundary must be softly visible
+and elegant, never a sharp artificial line.
 
-Do not cover the vehicle with smoke.
+The background must feel like a premium
+professional automotive photography studio.
 
-Do not place smoke in front of the vehicle.
+NO smoke.
+NO fog.
+NO atmospheric clouds.
+NO cinematic haze.
+NO dramatic spotlight.
+NO visible wall corners.
+NO showroom furniture.
+NO pillars.
+NO windows.
+NO outdoor scenery.
+NO road.
+NO people.
+NO props.
+NO additional vehicles.
 
-Do not create thick dense smoke clouds.
+5. LIGHTING - SOFT PREMIUM STUDIO LIGHTING
 
-Do not create dramatic fog.
+Use professional luxury automotive studio lighting.
 
-Do not create a bright white background.
+Soft, large and diffused lighting from above
+and slightly in front of the vehicle.
 
-Do not create a bright blue background.
+Create realistic controlled highlights on:
+- Hood.
+- Roof.
+- Windshield.
+- Grille.
+- Headlights.
+- Side panels.
+- Chrome details.
 
-Do not create a large spotlight behind the vehicle.
+Use balanced soft illumination.
 
-Do not make the smoke brighter than the vehicle.
+The vehicle must remain clearly visible,
+well exposed and naturally illuminated.
 
-The smoke should feel like a subtle premium
-automotive studio atmosphere,
-not a smoke scene.
+Maintain realistic paint reflections
+and natural material characteristics.
 
-No visible wall.
-No corner.
-No horizon line.
-No showroom.
-No outdoor scenery.
-No road.
-No people.
-No props.
-No additional vehicles.
+Avoid harsh highlights and excessive contrast.
 
-5. LIGHTING - PREMIUM SOFT STUDIO LIGHTING
+Do not overexpose the vehicle.
 
-Use professional automotive studio lighting.
-
-Soft large diffused light from above and slightly in front.
-
-Create controlled highlights on:
-- hood
-- roof
-- windshield
-- grille
-- headlights
-- side panels
-
-Use subtle rim lighting to separate
-the vehicle from the dark background.
-
-Lighting must remain realistic and commercial.
-
-The vehicle should be well exposed and clearly visible.
-
-Do not make the vehicle disappear into the black background.
-
-Do not create extreme cinematic darkness.
-
-Do not use colored lighting.
+Do not create artificial glowing edges.
 
 No blue lighting.
 No red lighting.
 No purple lighting.
 No neon lighting.
-No artificial glowing edges.
+No colored lighting.
 
-6. FLOOR - DARK SATIN-GLOSS AUTOMOTIVE FLOOR
+6. FLOOR - PREMIUM SILVER GREY GLOSSY STUDIO FLOOR
 
-Create a premium dark charcoal/black automotive studio floor.
+Create a smooth medium silver grey glossy studio floor.
 
-The floor should remain predominantly dark.
+The floor color should visually match
+the silver grey background.
 
-Use a controlled satin-gloss finish,
-not an extremely mirror-like surface.
+Create a seamless professional photography studio
+environment.
 
-The floor may show a very faint natural reflection
-directly underneath the vehicle,
-but the floor must NOT behave like a mirror.
+Use a refined satin-gloss finish.
 
-Keep the foreground floor dark,
-clean and visually simple.
+The floor should have a realistic subtle reflection
+of the original vehicle.
 
-Do not create strong reflected objects
-in the foreground.
+Maintain natural contact shadows directly
+beneath the tires.
 
-Do not create large reflected headlights
-or a large reflected vehicle.
+The floor should remain clean, smooth and uncluttered.
 
-The floor should visually connect naturally
-with the dark studio background.
+Do not create a pure white floor.
 
-7. REFLECTION - VERY SHORT AND MINIMAL
+Do not create a black floor.
 
-Create only a very subtle realistic floor reflection
-directly beneath the vehicle.
+Do not create an excessively reflective mirror floor.
 
-The reflection must be VERY SHORT and VERY LIMITED.
+7. REFLECTION - NATURAL AND CONTROLLED
 
-The visible reflection should extend only approximately
-10-15% of the vehicle's visual height.
+Maintain a subtle realistic vehicle reflection
+on the glossy silver grey floor.
 
-The reflection must stay immediately underneath
-the vehicle and wheels.
+The reflection must remain soft and natural.
 
-DO NOT create a full vehicle reflection.
+Preserve the original reflection characteristics
+and contact shadows as much as possible.
 
-DO NOT create a half vehicle reflection.
+Do not significantly increase reflection intensity.
 
-DO NOT create a mirrored vehicle.
+Do not extend the reflection beyond its natural appearance.
 
-DO NOT reflect the entire front bumper,
-hood, windshield, roof or upper body.
+The reflection should show a soft continuation
+of the vehicle beneath the tires and lower body.
 
-The reflection should primarily show:
-- subtle wheel reflection
-- subtle lower tire reflection
-- very faint lower body reflection
-- soft light reflection directly beneath the vehicle
+Use low-opacity reflections with smooth fading.
 
-The reflection must:
-- have very low opacity
-- be heavily softened
-- fade out immediately
-- remain directly below the vehicle
-- never extend far into the foreground
+The reflection must blend naturally
+into the silver grey floor.
 
-The floor should remain mostly dark and clean.
-
-The actual vehicle must remain completely dominant.
-
-The reflection should be barely noticeable
-at first glance.
-
-It should look like a natural glossy studio floor
-with a faint contact reflection,
-NOT like a mirror floor.
-
-ABSOLUTELY NO:
-Full-length reflection.
-Large reflection.
-Half-car reflection.
-Full vehicle mirror.
-Duplicated vehicle.
-Second vehicle.
-Large reflected headlights.
-Large reflected grille.
-Large reflected bumper.
-Reflection extending into the foreground.
-Strong reflection.
-Bright reflection.
-Sharp reflection.
+No sharp mirror reflection.
+No duplicated vehicle.
+No second vehicle.
+No exaggerated reflection.
+No artificial reflected objects.
 
 8. CONTACT SHADOW
 
-Create a soft natural contact shadow
+Maintain realistic soft contact shadows
 directly beneath the tires.
 
-The shadow should be:
-- realistic
-- soft
-- subtle
-- close to the vehicle
-- naturally blended into the floor
+The shadows should be:
+- Natural.
+- Soft.
+- Subtle.
+- Realistic.
+- Closely connected to the tires.
+- Naturally blended into the studio floor.
 
-No oversized dark blob.
-No artificial shadow.
-No colored shadow.
+Avoid oversized dark shadows.
+
+Avoid artificial floating vehicle effects.
 
 9. COMPOSITION
 
-Use a clean premium portrait automotive composition.
+Use a premium luxury automotive portrait composition.
 
-The vehicle should sit in the lower-middle
-portion of the 1080x1350 frame.
+Maintain generous negative space above the vehicle.
 
-Keep generous negative space above the vehicle.
+Keep the vehicle in the lower-middle portion
+of the composition.
 
 Do not place the roof too close to the top edge.
 
-Do not push the vehicle against the left or right edges.
+Do not push the vehicle against the left
+or right edges.
 
-Keep the entire vehicle comfortably inside the frame.
+Keep the complete vehicle comfortably
+inside the portrait frame.
 
-The composition should feel balanced,
-luxurious and commercially photographed.
+Maintain balanced proportions
+and a sophisticated commercial photography aesthetic.
 
 10. FINAL VISUAL STYLE
 
 High-end luxury automotive dealership photography.
 
-Dark charcoal and black luxury aesthetic.
+Premium minimalist medium silver grey studio.
 
-Photorealistic.
-Sharp vehicle details.
-Realistic paint.
-Realistic glass.
-Realistic chrome.
-Realistic headlights.
-Professional soft studio lighting.
-Premium satin-gloss floor.
-Very short subtle realistic reflection.
-Elegant dark background.
-Soft atmospheric smoke behind the vehicle.
-Clean commercial automotive advertising.
+Sophisticated silver grey gradient background.
 
-The smoke should remain subtle,
-transparent and secondary to the vehicle.
+Slightly darker vertical shading on both sides.
 
-The reflection should remain extremely short,
-controlled, soft and secondary to the vehicle.
+Naturally brighter center background.
 
-The final image should have a dark luxury
-automotive mood with soft atmospheric depth.
+Smooth glossy silver grey studio floor.
 
-The result should look like
-a professionally photographed vehicle
-inside a premium dark automotive studio.
+Soft realistic vehicle reflection.
+
+Natural tire contact shadows.
+
+Professional diffused studio lighting.
+
+Photorealistic vehicle details.
+
+Realistic automotive paint and glass.
+
+Clean premium commercial photography.
+
+The final image must look like a professionally
+photographed vehicle inside a luxury automotive
+photography studio.
+
+The overall visual appearance must be consistent
+with premium PhotoRoom automotive studio photography.
 
 ABSOLUTELY NO:
-Oversized vehicle.
-Extreme close-up.
-Vehicle filling the entire frame.
-Vehicle cropped.
-Pure crushed-black background.
-Flat black background with no tonal separation.
-Bright background.
-Bright grey background.
-White background.
+
+Dark charcoal background.
+Black studio.
+Black floor.
+Pure white background.
+Overexposed white background.
 Blue background.
 Colored background.
-Large bright gradient.
-Bright spotlight behind vehicle.
-Blue glow.
-White glow.
-Colored lighting.
+Smoke.
+Fog.
+Atmospheric clouds.
+Cinematic haze.
+Dramatic spotlight.
 Neon lighting.
-Full-length reflection.
-Full vehicle mirror reflection.
-Giant mirror reflection.
-Large reflection.
-Duplicated vehicle.
-Second vehicle.
+Colored lighting.
+Furniture.
+Pillars.
+Windows.
 People.
 Props.
-Showroom.
+Additional vehicles.
 Road.
 Outdoor scenery.
-Visible lighting equipment.
 Text.
 Price.
 Specifications.
@@ -443,7 +406,15 @@ Modified vehicle.
 Changed vehicle color.
 Changed wheels.
 Changed vehicle model.
+Changed camera angle.
+Oversized vehicle.
+Extreme close-up.
+Cropped vehicle.
+Distorted vehicle.
+Artificial reflection.
+Duplicated vehicle.
 `;
+
 
     // Generate image using Bria AI.
     const briaResponse = await fetch(
