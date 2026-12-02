@@ -75,6 +75,23 @@ item.brand===car.brand
 )
 .slice(0,4);
 
+// Ambil foto pertama untuk setiap mobil serupa.
+const similarCarImages: Record<string, string> = {};
+
+if (similarCars.length > 0) {
+  const { data: similarImages } = await supabase
+    .from("car_images")
+    .select("car_id, image_url, sort_order")
+    .in("car_id", similarCars.map((item) => item.id))
+    .order("sort_order", { ascending: true });
+
+  for (const image of similarImages ?? []) {
+    if (image.car_id && image.image_url && !similarCarImages[image.car_id]) {
+      similarCarImages[image.car_id] = image.image_url;
+    }
+  }
+}
+
 
 
 const formatPrice=(value:number|null)=>{
@@ -511,7 +528,7 @@ hover:shadow-lg
 
 <img
 
-src={`https://placehold.co/600x450?text=${encodeURIComponent(
+src={similarCarImages[item.id] ?? `https://placehold.co/600x450?text=${encodeURIComponent(
 `${item.brand} ${item.model}`
 )}`}
 
