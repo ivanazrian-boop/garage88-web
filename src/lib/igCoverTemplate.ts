@@ -877,11 +877,17 @@ export function buildGarage88IgCoverHtml(
     white-space: nowrap;
   }
 
+  /* OTR CREDIT number uses the same local Archivo Black font as the car title.
+     Keep the existing 75px price size unchanged. */
+  .price-main.credit-price-main {
+    font-family: "Archivo Black Local", "Arial Black", Arial, Helvetica, sans-serif;
+  }
+
   .price-cash {
     margin-top: 2px;
-    color: #555555;
+    color: #080808;
     font-family: Impact, "Arial Black", Arial, Helvetica, sans-serif;
-    font-size: 25px;
+    font-size: 28px;
     line-height: 1;
     font-weight: 900;
     letter-spacing: -0.8px;
@@ -1059,7 +1065,7 @@ export function buildGarage88IgCoverHtml(
         </div>
 
         <div class="price-main-wrap">
-          <div class="price-main">
+          <div class="price-main${cashOnly ? "" : " credit-price-main"}">
             ${esc(mainPrice.value)}${mainPrice.unit ? ` ${esc(mainPrice.unit)}` : ""}
           </div>
         </div>
