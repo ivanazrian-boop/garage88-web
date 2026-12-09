@@ -881,6 +881,8 @@ export function buildGarage88IgCoverHtml(
      Keep the existing 75px price size unchanged. */
   .price-main.credit-price-main {
     font-family: "Archivo Black Local", "Arial Black", Arial, Helvetica, sans-serif;
+    font-size: 70px;
+  word-spacing: -8px;
   }
 
   .price-cash {
