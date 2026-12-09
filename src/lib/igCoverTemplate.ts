@@ -882,7 +882,7 @@ export function buildGarage88IgCoverHtml(
   .price-main.credit-price-main {
     font-family: "Archivo Black Local", "Arial Black", Arial, Helvetica, sans-serif;
     font-size: 70px;
-  word-spacing: -8px;
+  word-spacing: -10px;
   }
 
   .price-cash {
