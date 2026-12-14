@@ -366,11 +366,14 @@ export function buildGarage88MetaSquareHtml(
 
 
   const km = formatKm(car.odometer);
+  const dp = car.dp !== null && car.dp !== undefined && Number.isFinite(car.dp)
+    ? formatPriceShort(car.dp)
+    : "";
 
 
 
   const headerTop = 150;
-  const specTop = 345;
+  const specTop = 340;
   const dividerTop = 430;
 
 
@@ -528,11 +531,11 @@ export function buildGarage88MetaSquareHtml(
 
     top: ${specTop}px;
 
-    left: 110px;
+    left: 55px;
 
-    right: 110px;
+    right: 55px;
 
-    height: 90px;
+    height: 112px;
 
 
 
@@ -542,7 +545,7 @@ export function buildGarage88MetaSquareHtml(
 
     justify-content: center;
 
-    gap: 55px;
+    gap: 34px;
 
 
 
@@ -554,9 +557,9 @@ export function buildGarage88MetaSquareHtml(
 
   .spec-label {
 
-    font-size: 22px;
+    font-size: 25px;
 
-    font-weight: 800;
+    font-weight: 900;
 
     color: ${textColor};
 
@@ -568,7 +571,7 @@ export function buildGarage88MetaSquareHtml(
 
   .spec-value {
 
-    font-size: 46px;
+    font-size: 52px;
 
     font-weight: 900;
 
@@ -622,7 +625,7 @@ export function buildGarage88MetaSquareHtml(
 
   .price-main {
 
-    font-size: 46px;
+    font-size: 52px;
 
     font-weight: 900;
 
@@ -646,9 +649,9 @@ export function buildGarage88MetaSquareHtml(
 
     text-align: center;
 
-    font-size: 18px;
+    font-size: 27px;
 
-    font-weight: 700;
+    font-weight: 900;
 
     line-height: 1;
 
@@ -671,6 +674,22 @@ export function buildGarage88MetaSquareHtml(
   \=================================================== */
 
 
+
+  .dp-item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .dp-value {
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -1.5px;
+    color: ${textColor};
+    white-space: nowrap;
+  }
 
   .km-item {
 
@@ -723,7 +742,7 @@ export function buildGarage88MetaSquareHtml(
     paint-order: stroke fill;
   }
 
-  .spec-row, .spec-label, .spec-value,
+  .spec-row, .spec-label, .spec-value, .dp-value,
   .price-item, .price-values, .price-main, .cash-subprice {
     -webkit-text-stroke: 0.35px ${textStroke};
     text-shadow:
@@ -821,7 +840,16 @@ export function buildGarage88MetaSquareHtml(
 
       </div>
 
-
+      ${
+        dp
+          ? `
+            <div class="dp-item">
+              <span class="spec-label">DP MULAI</span>
+              <span class="dp-value">${esc(dp)}</span>
+            </div>
+          `
+          : ""
+      }
 
       <div class="km-item">
 
