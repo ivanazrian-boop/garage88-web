@@ -754,8 +754,6 @@ export function buildGarage88IgCoverHtml(
 
   .year-inline {
     color: ${textColor};
-    display: inline-block;
-    font-size: 85%;
     white-space: nowrap;
   }
 
@@ -1143,7 +1141,7 @@ export function buildGarage88IgCoverHtml(
   var hero = document.getElementById("balanced-hero-title");
   if (!hero) return;
   if (document.fonts && document.fonts.load) {
-    await document.fonts.load('400 150px "Archivo Black Local"');
+    await document.fonts.load('400 116px "Archivo Black Local"');
     await document.fonts.ready;
   }
 
