@@ -867,36 +867,33 @@ export function buildGarage88IgCoverHtml(
   .price-main {
     margin-top: 0;
     color: ${textColor};
-    font-family: Impact, "Arial Black", Arial, Helvetica, sans-serif;
+    font-family: "Archivo", Arial, Helvetica, sans-serif;
     font-size: 75px;
-    line-height: 0.90;
-    font-weight: 900;
+    line-height: 0.94;
+    font-weight: 800;
     font-style: normal;
-    -webkit-text-stroke: 0;
-    text-shadow: none;
     letter-spacing: -2px;
     white-space: nowrap;
   }
 
-  /* OTR CREDIT number uses the same local Archivo Black font as the car title.
-     Keep the existing 75px price size unchanged. */
+  /* Keep the price prominent, but use a less condensed weight so letters do not collide. */
   .price-main.credit-price-main {
-    font-family: "Archivo Black Local", "Arial Black", Arial, Helvetica, sans-serif;
+    font-family: "Archivo", Arial, Helvetica, sans-serif;
     font-size: 70px;
-  word-spacing: -10px;
+    font-weight: 800;
+    word-spacing: 0;
+    letter-spacing: -2px;
   }
 
   .price-cash {
-    margin-top: 3px;
+    margin-top: 5px;
     color: ${textColor};
-    font-family: "Archivo Black Local", "Arial Black", Arial, Helvetica, sans-serif;
+    font-family: "Archivo", Arial, Helvetica, sans-serif;
     font-size: 35px;
-    line-height: 1;
-    font-weight: 900;
+    line-height: 1.08;
+    font-weight: 800;
     letter-spacing: -0.9px;
     white-space: nowrap;
-    -webkit-text-stroke: 0;
-    text-shadow: none;
   }
 
   .low-km-price-badge {
@@ -1019,11 +1016,13 @@ export function buildGarage88IgCoverHtml(
     paint-order: stroke fill;
   }
 
-  /* Keep price typography crisp: enlarge the type, avoid heavy stroke/glow. */
+  /* Preserve the light outline/glow for contrast, but keep it subtle on prices. */
   .price-label, .price-main, .price-cash {
-    -webkit-text-stroke: 0 !important;
-    text-shadow: none !important;
-    paint-order: normal;
+    -webkit-text-stroke: 0.25px ${textStroke} !important;
+    text-shadow:
+      0 0 1px ${textStroke},
+      0 0 3px ${textStroke} !important;
+    paint-order: stroke fill;
   }
 
   .hero, .year-inline {
