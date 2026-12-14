@@ -1151,7 +1151,7 @@ export function buildGarage88IgCoverHtml(
 
   var canvas = document.createElement("canvas");
   var ctx = canvas.getContext("2d");
-  var baseSize = 116;
+  var baseSize = 150;
   var minSize = 54;
   // 918px visual width, compensating for the existing scaleX(1.035).
   var maxWidth = 918 / 1.035;
