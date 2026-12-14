@@ -1048,6 +1048,21 @@ export function buildGarage88IgCoverHtml(
     -webkit-text-stroke: 0 !important;
     text-shadow: none !important;
   }
+
+  /* Force Bebas Neue on every lower-section text element.
+     Keep the hero title above on Archivo Black Local. */
+  .dp-km-label,
+  .dp-km-value,
+  .price-label,
+  .price-main,
+  .price-cash,
+  .low-km-price-badge,
+  .info-line,
+  .contact-item {
+    font-family: "Bebas Neue Local", Impact, sans-serif !important;
+    font-weight: 700 !important;
+  }
+
 </style>
 
 </head>
