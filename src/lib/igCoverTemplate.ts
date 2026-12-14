@@ -872,7 +872,8 @@ export function buildGarage88IgCoverHtml(
     line-height: 0.90;
     font-weight: 900;
     font-style: normal;
-    -webkit-text-stroke: 0.75px ${textStroke};
+    -webkit-text-stroke: 0;
+    text-shadow: none;
     letter-spacing: -2px;
     white-space: nowrap;
   }
@@ -894,8 +895,8 @@ export function buildGarage88IgCoverHtml(
     font-weight: 900;
     letter-spacing: -0.9px;
     white-space: nowrap;
-    -webkit-text-stroke: 0.45px rgba(0, 0, 0, 0.9);
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+    -webkit-text-stroke: 0;
+    text-shadow: none;
   }
 
   .low-km-price-badge {
@@ -1016,6 +1017,13 @@ export function buildGarage88IgCoverHtml(
       0 0 5px ${textStroke},
       0 0 9px ${textStroke};
     paint-order: stroke fill;
+  }
+
+  /* Keep price typography crisp: enlarge the type, avoid heavy stroke/glow. */
+  .price-label, .price-main, .price-cash {
+    -webkit-text-stroke: 0 !important;
+    text-shadow: none !important;
+    paint-order: normal;
   }
 
   .hero, .year-inline {
