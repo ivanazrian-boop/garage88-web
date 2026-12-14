@@ -736,7 +736,7 @@ export function buildGarage88IgCoverHtml(
     font-weight: 400;
     line-height: .88;
     letter-spacing: -3px;
-    color: #000000;
+    color: ${textColor};
     text-transform: uppercase;
     transform: scaleX(1.035);
     transform-origin: center center;
@@ -753,7 +753,7 @@ export function buildGarage88IgCoverHtml(
   }
 
   .year-inline {
-    color: #7f8ea3;
+    color: ${textColor};
     white-space: nowrap;
   }
 
@@ -824,7 +824,7 @@ export function buildGarage88IgCoverHtml(
   }
 
   .dp-km-label {
-    color: #333333;
+    color: ${textColor};
     font-family: "Arial Black", Arial, Helvetica, sans-serif;
     font-size: 16px;
     line-height: 1;
@@ -834,7 +834,7 @@ export function buildGarage88IgCoverHtml(
   }
 
   .dp-km-value {
-    color: #080808;
+    color: ${textColor};
     font-family: Impact, "Arial Black", Arial, Helvetica, sans-serif;
     font-size: 43px;
     line-height: 0.98;
@@ -850,7 +850,7 @@ export function buildGarage88IgCoverHtml(
 
   .price-label {
     margin-top: 10px;
-    color: #080808;
+    color: ${textColor};
     font-size: 17px;
     line-height: 1;
     font-weight: 900;
@@ -866,13 +866,13 @@ export function buildGarage88IgCoverHtml(
 
   .price-main {
     margin-top: 0;
-    color: #080808;
+    color: ${textColor};
     font-family: Impact, "Arial Black", Arial, Helvetica, sans-serif;
     font-size: 75px;
     line-height: 0.90;
     font-weight: 900;
     font-style: normal;
-    -webkit-text-stroke: 1px #080808;
+    -webkit-text-stroke: 0.75px ${textStroke};
     letter-spacing: -2px;
     white-space: nowrap;
   }
@@ -887,7 +887,7 @@ export function buildGarage88IgCoverHtml(
 
   .price-cash {
     margin-top: 2px;
-    color: #080808;
+    color: ${textColor};
     font-family: Impact, "Arial Black", Arial, Helvetica, sans-serif;
     font-size: 28px;
     line-height: 1;
@@ -933,7 +933,7 @@ export function buildGarage88IgCoverHtml(
     padding: 5px 10px;
     border-top: 1px solid rgba(40,40,40,0.25);
     border-bottom: 1px solid rgba(40,40,40,0.25);
-    color: #222222;
+    color: ${textColor};
     font-family: "Arial Black", Arial, Helvetica, sans-serif;
     font-size: 18px;
     line-height: 1.1;
@@ -981,7 +981,7 @@ export function buildGarage88IgCoverHtml(
     display: flex;
     align-items: center;
     gap: 9px;
-    color: #111111;
+    color: ${textColor};
     font-family: "Arial Black", Arial, Helvetica, sans-serif;
     font-size: 25px;
     line-height: 1;
@@ -1003,19 +1003,25 @@ export function buildGarage88IgCoverHtml(
     background: rgba(40,40,40,0.25);
   }
 
-  /* Final typography stroke */
-  .hero, .year-inline {
-    -webkit-text-stroke: 0.75px #000000;
-    text-shadow: none;
-    paint-order: stroke fill;
-  }
-
+  /* Dynamic typography: selected font color + opposite-color outer glow */
+  .hero, .year-inline,
   .dp-km-label, .dp-km-value,
   .price-label, .price-main, .price-cash,
   .info-line, .contact-item {
-    -webkit-text-stroke: 0.25px #000000;
-    text-shadow: none;
+    -webkit-text-stroke: 0.35px ${textStroke};
+    text-shadow:
+      0 0 2px ${textStroke},
+      0 0 5px ${textStroke},
+      0 0 9px ${textStroke};
     paint-order: stroke fill;
+  }
+
+  .hero, .year-inline {
+    -webkit-text-stroke-width: 0.75px;
+    text-shadow:
+      0 0 2px ${textStroke},
+      0 0 5px ${textStroke},
+      0 0 10px ${textStroke};
   }
 
   .low-km-price-badge {

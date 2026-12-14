@@ -497,7 +497,7 @@ export function buildGarage88MetaSquareHtml(
     font-weight: 800;
     line-height: .88;
     letter-spacing: -2px;
-    color: #000000;
+    color: ${textColor};
     text-transform: uppercase;
     text-align: center;
   }
@@ -516,7 +516,7 @@ export function buildGarage88MetaSquareHtml(
 
   .year-inline {
     display: inline-block;
-    color: #7f8ea3;
+    color: ${textColor};
     white-space: nowrap;
   }
 
@@ -546,7 +546,7 @@ export function buildGarage88MetaSquareHtml(
 
 
 
-    color: #111111;
+    color: ${textColor};
 
   }
 
@@ -558,7 +558,7 @@ export function buildGarage88MetaSquareHtml(
 
     font-weight: 800;
 
-    color: #555555;
+    color: ${textColor};
 
     line-height: 1;
 
@@ -576,7 +576,7 @@ export function buildGarage88MetaSquareHtml(
 
     letter-spacing: -2px;
 
-    color: #000000;
+    color: ${textColor};
 
   }
 
@@ -630,7 +630,7 @@ export function buildGarage88MetaSquareHtml(
 
     letter-spacing: -2px;
 
-    color: #000000;
+    color: ${textColor};
 
     white-space: nowrap;
 
@@ -656,7 +656,7 @@ export function buildGarage88MetaSquareHtml(
 
     margin-top: 1px;
 
-    color: #555555;
+    color: ${textColor};
 
     white-space: nowrap;
 
@@ -713,17 +713,23 @@ export function buildGarage88MetaSquareHtml(
   }
 
 
-  /* Final typography stroke */
+  /* Dynamic typography: selected font color + opposite-color outer glow */
   .hero, .year-inline {
-    -webkit-text-stroke: 0.75px #000000;
-    text-shadow: none;
+    -webkit-text-stroke: 0.75px ${textStroke};
+    text-shadow:
+      0 0 2px ${textStroke},
+      0 0 5px ${textStroke},
+      0 0 10px ${textStroke};
     paint-order: stroke fill;
   }
 
   .spec-row, .spec-label, .spec-value,
   .price-item, .price-values, .price-main, .cash-subprice {
-    -webkit-text-stroke: 0.25px #000000;
-    text-shadow: none;
+    -webkit-text-stroke: 0.35px ${textStroke};
+    text-shadow:
+      0 0 2px ${textStroke},
+      0 0 5px ${textStroke},
+      0 0 9px ${textStroke};
     paint-order: stroke fill;
   }
 </style>
