@@ -886,14 +886,16 @@ export function buildGarage88IgCoverHtml(
   }
 
   .price-cash {
-    margin-top: 2px;
+    margin-top: 3px;
     color: ${textColor};
-    font-family: Impact, "Arial Black", Arial, Helvetica, sans-serif;
-    font-size: 28px;
+    font-family: "Archivo Black Local", "Arial Black", Arial, Helvetica, sans-serif;
+    font-size: 35px;
     line-height: 1;
     font-weight: 900;
-    letter-spacing: -0.8px;
+    letter-spacing: -0.9px;
     white-space: nowrap;
+    -webkit-text-stroke: 0.45px rgba(0, 0, 0, 0.9);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
   }
 
   .low-km-price-badge {
@@ -1151,7 +1153,7 @@ export function buildGarage88IgCoverHtml(
 
   var canvas = document.createElement("canvas");
   var ctx = canvas.getContext("2d");
-  var baseSize = 150;
+  var baseSize = 116;
   var minSize = 54;
   // 918px visual width, compensating for the existing scaleX(1.035).
   var maxWidth = 918 / 1.035;
