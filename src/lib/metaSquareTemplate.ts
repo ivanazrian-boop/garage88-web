@@ -289,7 +289,7 @@ function buildHeroTitle(car: MetaCoverCar): string {
 ===================================================== */
 
 function splitHeroLines(title: string): string[] {
-  return title.trim().split(/\\s+/).filter(Boolean);
+  return title.trim().split(/\s+/).filter(Boolean);
 }
 
 
@@ -620,11 +620,11 @@ export function buildGarage88MetaSquareHtml(
 
   .price-main {
     margin: 0;
-    color: ${textColor};
-    font-family: "Bebas Neue Local", Impact, sans-serif;
+    color: #000000;
+    font-family: "Archivo Black Local", "Arial Black", Arial, Helvetica, sans-serif;
     font-size: 70px;
     line-height: .90;
-    font-weight: 700;
+    font-weight: 400;
     letter-spacing: -2px;
     white-space: nowrap;
   }
@@ -641,6 +641,13 @@ export function buildGarage88MetaSquareHtml(
     letter-spacing: -.8px;
     text-align: right;
     white-space: nowrap;
+  }
+
+  .cash-subprice-value {
+    color: #000000;
+    font-family: "Archivo Black Local", "Arial Black", Arial, Helvetica, sans-serif;
+    font-weight: 400;
+    letter-spacing: -.8px;
   }
 
   /* Match IG Cover: label on its own line, value directly underneath. */
@@ -744,7 +751,7 @@ export function buildGarage88MetaSquareHtml(
         <span class="price-label">${esc(cashOnly ? "CASH ONLY" : "OTR")}</span>
         <div class="price-values">
           <span class="price-main">${esc(mainPrice)}</span>
-          ${cashPrice ? `<span class="cash-subprice">Cash ${esc(cashPrice)}</span>` : ""}
+          ${cashPrice ? `<span class="cash-subprice">Cash <span class="cash-subprice-value">${esc(cashPrice)}</span></span>` : ""}
         </div>
       </div>
 
@@ -793,8 +800,9 @@ export function buildGarage88MetaSquareHtml(
     return;
   }
   const BASE_SIZE = 94;
-  const MIN_SIZE = 54;
-  const MAX_WIDTH = 918;
+  const MAX_TWO_LINE_SIZE = 78;
+  const MAX_THREE_LINE_SIZE = 72;
+  const MAX_WIDTH = 820;
   const LETTER_SPACING = -2;
 
   function measure(text) {
@@ -819,6 +827,9 @@ export function buildGarage88MetaSquareHtml(
 
   const fullWidth = measure(words.join(" "));
   const minLineCount = fullWidth <= MAX_WIDTH ? 1 : 2;
+
+  // Allow up to three lines rather than shrinking long titles too aggressively.
+  // Three-line titles are moved upward below to preserve clear space above pricing.
   for (let count = minLineCount; count <= Math.min(3, words.length); count++) {
     makePartitions(0, [], count);
   }
@@ -826,18 +837,32 @@ export function buildGarage88MetaSquareHtml(
   let best = null;
   for (const lines of candidates) {
     const widths = lines.map(measure);
-    // Match each line's rendered width to the shortest line, capped at 85% canvas.
-    const targetWidth = Math.min(MAX_WIDTH, Math.min(...widths));
-    const sizes = widths.map(width => BASE_SIZE * targetWidth / width);
-    if (sizes.some(size => size < MIN_SIZE)) continue;
-    const score = targetWidth - (lines.length - 1) * 2;
-    if (!best || score > best.score) best = { lines, sizes, score };
+    const widestLine = Math.max(...widths);
+    const maxSize =
+      lines.length === 1 ? BASE_SIZE :
+      lines.length === 2 ? MAX_TWO_LINE_SIZE :
+      MAX_THREE_LINE_SIZE;
+    const fontSize = Math.min(maxSize, BASE_SIZE * MAX_WIDTH / widestLine);
+
+    // Prefer larger readable type; use an extra line only when it materially helps.
+    const score = fontSize - (lines.length - 1) * 1.25;
+    if (!best || score > best.score) {
+      best = { lines, sizes: lines.map(() => fontSize), score };
+    }
   }
 
   if (!best) {
     const line = words.join(" ");
     const width = measure(line);
-    best = { lines: [line], sizes: [Math.max(MIN_SIZE, Math.min(BASE_SIZE, MAX_WIDTH * BASE_SIZE / width))] };
+    const fontSize = Math.min(BASE_SIZE, BASE_SIZE * MAX_WIDTH / width);
+    best = { lines: [line], sizes: [fontSize], score: fontSize };
+  }
+
+  // Lift the full title block when three lines are needed so it does not collide
+  // with the price/specification row below.
+  const headerBlock = hero.closest(".header-block");
+  if (headerBlock) {
+    headerBlock.style.top = best.lines.length >= 3 ? "92px" : "170px";
   }
 
   hero.replaceChildren();
