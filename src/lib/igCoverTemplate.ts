@@ -631,6 +631,8 @@ export function buildGarage88IgCoverHtml(
 
 
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
     @font-face {
       font-family: 'Bebas Neue Local';
       src: url('/fonts/BebasNeue-Bold.otf') format('opentype');
@@ -786,7 +788,7 @@ export function buildGarage88IgCoverHtml(
     width: 100%;
     height: 165px;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     gap: 0;
   }
@@ -795,12 +797,13 @@ export function buildGarage88IgCoverHtml(
     position: relative;
     top: 0;
     width: 50%;
-    height: 165px;
+    height: 150px;
     padding-right: 22px;
+    padding-top: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    justify-content: center;
+    justify-content: flex-start;
     text-align: right;
     flex-shrink: 0;
   }
@@ -810,10 +813,11 @@ export function buildGarage88IgCoverHtml(
     width: 50%;
     height: 150px;
     padding-left: 22px;
+    padding-top: 0;
     border-left: 2px solid rgba(40,40,40,0.24);
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: flex-start;
     gap: 10px;
     flex-shrink: 0;
@@ -831,22 +835,20 @@ export function buildGarage88IgCoverHtml(
     width: 100%;
   }
 
-  /* Bebas Neue Bold is used throughout the complete lower information area. */
-  .dp-km-label,
+  /* Roboto is used throughout the complete lower information area. */
   .dp-km-value,
   .price-label,
   .price-main,
   .price-cash,
-  .low-km-price-badge,
   .info-line,
   .contact-item {
-    font-family: "Bebas Neue Local", Impact, sans-serif;
+    font-family: "Roboto", Arial, Helvetica, sans-serif;
     font-weight: 700;
   }
 
   .dp-km-label {
     color: ${textColor};
-    font-family: "Arial Black", Arial, Helvetica, sans-serif;
+    font-family: "Roboto", Arial, Helvetica, sans-serif;
     font-size: 16px;
     line-height: 1;
     font-weight: 900;
@@ -856,7 +858,7 @@ export function buildGarage88IgCoverHtml(
 
   .dp-km-value {
     color: ${textColor};
-    font-family: Impact, "Arial Black", Arial, Helvetica, sans-serif;
+    font-family: "Roboto", Arial, Helvetica, sans-serif;
     font-size: 43px;
     line-height: 0.98;
     font-weight: 900;
@@ -870,9 +872,9 @@ export function buildGarage88IgCoverHtml(
   }
 
   .price-label {
-    margin-top: 10px;
+    margin-top: 0;
     color: ${textColor};
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1;
     font-weight: 900;
     letter-spacing: 0.4px;
@@ -888,7 +890,7 @@ export function buildGarage88IgCoverHtml(
   .price-main {
     margin-top: 0;
     color: ${textColor};
-    font-family: Impact, "Arial Black", Arial, Helvetica, sans-serif;
+    font-family: "Roboto", Arial, Helvetica, sans-serif;
     font-size: 75px;
     line-height: 0.90;
     font-weight: 900;
@@ -898,17 +900,17 @@ export function buildGarage88IgCoverHtml(
     white-space: nowrap;
   }
 
-  /* Keep the existing OTR CREDIT price size unchanged. */
+  /* Enlarge OTR price while keeping its label aligned with DP MULAI. */
   .price-main.credit-price-main {
-    font-size: 70px;
+    font-size: 80px;
     word-spacing: -10px;
   }
 
   .price-cash {
     margin-top: 2px;
     color: ${textColor};
-    font-family: Impact, "Arial Black", Arial, Helvetica, sans-serif;
-    font-size: 28px;
+    font-family: "Roboto", Arial, Helvetica, sans-serif;
+    font-size: 30px;
     line-height: 1;
     font-weight: 900;
     letter-spacing: -0.8px;
@@ -930,7 +932,7 @@ export function buildGarage88IgCoverHtml(
     border-radius: 7px;
     background: #e12626;
     color: #ffffff;
-    font-family: "Arial Black", Arial, Helvetica, sans-serif;
+    font-family: "Roboto", Arial, Helvetica, sans-serif;
     font-size: 15px;
     line-height: 1;
     font-weight: 900;
@@ -953,7 +955,7 @@ export function buildGarage88IgCoverHtml(
     border-top: 1px solid rgba(40,40,40,0.25);
     border-bottom: 1px solid rgba(40,40,40,0.25);
     color: ${textColor};
-    font-family: "Arial Black", Arial, Helvetica, sans-serif;
+    font-family: "Roboto", Arial, Helvetica, sans-serif;
     font-size: 18px;
     line-height: 1.1;
     font-weight: 900;
@@ -1001,7 +1003,7 @@ export function buildGarage88IgCoverHtml(
     align-items: center;
     gap: 9px;
     color: ${textColor};
-    font-family: "Arial Black", Arial, Helvetica, sans-serif;
+    font-family: "Roboto", Arial, Helvetica, sans-serif;
     font-size: 25px;
     line-height: 1;
     font-weight: 900;
@@ -1049,19 +1051,6 @@ export function buildGarage88IgCoverHtml(
     text-shadow: none !important;
   }
 
-  /* Force Bebas Neue on every lower-section text element.
-     Keep the hero title above on Archivo Black Local. */
-  .dp-km-label,
-  .dp-km-value,
-  .price-label,
-  .price-main,
-  .price-cash,
-  .low-km-price-badge,
-  .info-line,
-  .contact-item {
-    font-family: "Bebas Neue Local", Impact, sans-serif !important;
-    font-weight: 700 !important;
-  }
 
 </style>
 
@@ -1175,8 +1164,16 @@ export function buildGarage88IgCoverHtml(
   var hero = document.getElementById("balanced-hero-title");
   if (!hero) return;
   if (document.fonts && document.fonts.load) {
-    await document.fonts.load('400 116px "Archivo Black Local"');
-    await document.fonts.load('700 75px "Bebas Neue Local"');
+    try {
+      await document.fonts.load('400 116px "Archivo Black Local"');
+    } catch (e) {
+      console.warn("Archivo Black font load failed; using fallback.", e);
+    }
+    try {
+      await document.fonts.load('900 75px "Roboto"');
+    } catch (e) {
+      console.warn("Roboto font load failed; continuing with fallback.", e);
+    }
     await document.fonts.ready;
   }
 
