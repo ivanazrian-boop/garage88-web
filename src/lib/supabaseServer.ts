@@ -4,8 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 
 function getServerEnv(name: string): string {
   // Prioritas: binding/secret Cloudflare Worker.
-  const cloudflareValue =
-    (env as Record<string, unknown>)[name];
+  const cloudflareValue = (env as unknown as Record<string, unknown>)[name];
 
   if (
     typeof cloudflareValue === "string" &&
