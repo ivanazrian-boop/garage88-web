@@ -16,6 +16,17 @@ export const GET: APIRoute = async ({ url }) => {
   try {
     const supabase = createSupabaseServerClient();
 
+    const statuses = (url.searchParams.get("status") || "READY")
+      .split(",")
+      .map(s => s.trim().toUpperCase());
+
+    if (statuses.some(s => !["READY", "BOOKED"].includes(s))) {
+      return Response.json(
+        { success: false, message: "Invalid status." },
+        { status: 400, headers: RESPONSE_HEADERS }
+      );
+    }
+
     // Pagination
     const rawPage = Number(url.searchParams.get("page") || 1);
     const rawLimit = Number(
@@ -77,7 +88,7 @@ export const GET: APIRoute = async ({ url }) => {
         `,
         { count: "exact" }
       )
-      .eq("status", "READY")
+      .in("status", statuses)
       .order("created_at", { ascending: false })
       .range(from, to);
 
