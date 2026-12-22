@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import type { APIRoute } from "astro";
 import { createSupabaseServerClient } from "../../../../lib/supabaseServer";
 
@@ -8,13 +9,9 @@ const headers = {
   "X-Content-Type-Options": "nosniff",
 };
 
-export const GET: APIRoute = async ({ url, request, locals }) => {
+export const GET: APIRoute = async ({ url, request }) => {
   try {
-    const runtime = (locals as any).runtime?.env;
-
-    const token =
-      runtime?.UCD_INVENTORY_READ_TOKEN ??
-      import.meta.env.UCD_INVENTORY_READ_TOKEN;
+    const token = (env as unknown as Record<string, string>).UCD_INVENTORY_READ_TOKEN;
 
     if (!token) {
       return Response.json(
@@ -68,6 +65,7 @@ export const GET: APIRoute = async ({ url, request, locals }) => {
         credit_price,
         cash_price,
         dp,
+        description,
         branch,
         status,
         updated_at
