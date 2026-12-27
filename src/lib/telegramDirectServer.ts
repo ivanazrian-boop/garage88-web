@@ -32,7 +32,7 @@ export async function body(request:Request):Promise<Row>{
 }
 export async function listReviews(client:DB,page:number,limit:number){
   if(!Number.isSafeInteger(page)||page<1||page>10000||!Number.isSafeInteger(limit)||limit<1||limit>30)throw new HttpError(400,"Invalid pagination");
-  const {data,error,count}=await client.from("telegram_car_inputs").select("id,brand,model,variant,year,color,branch,odometer,plate_number,parser_status,parser_warnings,status,publish_status,review_decision,updated_at,started_at,direct_review_result",{count:"exact"}).eq("status","NEEDS_REVIEW").in("publish_status",["NOT_STARTED","FAILED"]).in("parser_status",["COMPLETED","PARTIAL"]).order("started_at",{ascending:false}).order("id").range((page-1)*limit,page*limit-1);
+  const {data,error,count}=await client.from("telegram_car_inputs").select("id,brand,model,variant,year,color,branch,odometer,plate_number,parser_status,parser_warnings,status,publish_status,review_decision,updated_at,started_at,direct_review_result",{count:"exact"}).eq("status","NEEDS_REVIEW").or("review_decision.neq.IGNORE_REPOST,review_decision.is.null").in("publish_status",["NOT_STARTED","FAILED"]).in("parser_status",["COMPLETED","PARTIAL"]).order("started_at",{ascending:false}).order("id").range((page-1)*limit,page*limit-1);
   if(error||count==null)throw new HttpError(503,"Unable to read review queue");
   return {pagination:{page,limit,total:count,has_next_page:page*limit<count},data:(data??[]).map(({direct_review_result,...d}:Row)=>({...d,direct_reviewed:Boolean(direct_review_result)}))};
 }
@@ -44,7 +44,7 @@ export async function loadReview(client:DB,id:string){
   if(photoError)throw new HttpError(503,"Unable to read draft photos");
   return {draft,photos:photos??[]};
 }
-export function editable(d:Row){return d.status==="NEEDS_REVIEW"&&["NOT_STARTED","FAILED"].includes(d.publish_status)&&["COMPLETED","PARTIAL"].includes(d.parser_status)&&!d.resulting_car_id;}
+export function editable(d:Row){return d.review_decision!=="IGNORE_REPOST"&&d.status==="NEEDS_REVIEW"&&["NOT_STARTED","FAILED"].includes(d.publish_status)&&["COMPLETED","PARTIAL"].includes(d.parser_status)&&!d.resulting_car_id;}
 export function safeDraft(draft:Row){
   const clean=(v:any)=>typeof v==="string"?v.replace(/\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b/gi,"[email]").replace(/(?:\+62|\b08)[\d -]{8,16}\d/g,"[contact]"):v;
   return {...draft,raw_description:clean(draft.raw_description),description:clean(draft.description)};
