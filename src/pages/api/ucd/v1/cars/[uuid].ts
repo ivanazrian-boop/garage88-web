@@ -47,6 +47,7 @@ export const GET: APIRoute = async ({ params }) => {
         fuel,
         transmission,
         odometer,
+        plate_number,
         credit_price,
         cash_price,
         dp,
@@ -149,6 +150,7 @@ export const GET: APIRoute = async ({ params }) => {
 
       odometer: car.odometer,
 
+      plate_number: car.plate_number,
       pricing: {
         credit_price: car.credit_price,
         cash_price: car.cash_price,

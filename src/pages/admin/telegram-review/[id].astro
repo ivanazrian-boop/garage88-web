@@ -1236,6 +1236,19 @@ const descriptionFallback = [
 
       if (!draftId) throw new Error("ID draft tidak ditemukan.");
 
+      // Persist the visible form (including generated description) before publish.
+      // Otherwise the preview description may not exist in the staging row.
+      const form = publishButton.form;
+      if (!form || !form.reportValidity()) throw new Error("Periksa isian mobil sebelum publish.");
+      const saveUrl = new URL(window.location.href);
+      saveUrl.searchParams.delete("saved");
+      saveUrl.searchParams.delete("decision_saved");
+      saveUrl.searchParams.delete("photos_reordered");
+      const saved = await fetch(saveUrl, {method:"POST", body:new FormData(form)});
+      if (!saved.ok || !saved.redirected || new URL(saved.url).searchParams.get("saved") !== "1") {
+        throw new Error("Data belum tersimpan. Klik Simpan Perubahan dan periksa error sebelum publish.");
+      }
+
       const response = await fetch(
         `/api/admin/telegram-publish/${encodeURIComponent(draftId)}`,
         {

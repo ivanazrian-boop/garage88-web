@@ -15,4 +15,11 @@ export const TOOLS=[
     inspected_photo_ids:{type:"array",items:{type:"string"},description:"Required for photo_order: only actual visually inspected photo IDs."},
     review_note:{type:"string",description:"Evidence for each correction, missing angles, and review outcome. Max 2000 chars."},
   },["id","confirm","expected_updated_at","review_note"],true),
+  tool("publish_telegram_review","Publish exactly one explicitly approved POST_NEW draft after apply_telegram_review and a fresh read. User must approve the exact listing, public description and photo order before calling. Stops on existing/uncertain match or stale snapshot; never auto-retry; never use for update existing, ignore, or booked. Returns READY verification and detail URL.",{
+    id,confirm:{type:"boolean",description:"True only after explicit approval to publish this listing"},
+    decision:{type:"string",enum:["POST_NEW"]},
+    expected_updated_at:{type:"string",description:"Exact updated_at after apply"},
+    expected_photo_snapshot:{type:"array",items:{type:"object",properties:{id:{type:"string"},photo_sequence:{type:"integer"},is_selected:{type:["boolean","null"]},upload_status:{type:["string","null"]}},required:["id","photo_sequence","is_selected","upload_status"],additionalProperties:false},description:"Exact snapshot from fresh get_telegram_review after apply"},
+    public_description:{type:"string",maxLength:15000,description:"Exact user-approved public description, grounded in original Telegram text. No internal branch, sales group or private contacts."}
+  },["id","confirm","decision","expected_updated_at","expected_photo_snapshot","public_description"],true),
 ];

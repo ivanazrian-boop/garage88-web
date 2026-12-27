@@ -1,10 +1,11 @@
 import type {APIRoute} from "astro";
 import {env} from "cloudflare:workers";
 import {auth,db,json,errorResponse,requireId,body,listReviews,inspectReview,checkMatch,applyReview,readPhoto,HttpError,HEADERS} from "../../../../../lib/telegramDirectServer";
+import {directPublish} from "../../../../../lib/telegramDirectPublish";
 import {TOOLS} from "../../../../../lib/telegramDirectTools";
 export const prerender=false;
 const versions=["2025-03-26","2025-06-18","2025-11-25"];
-const info={name:"Garage88 Telegram Reviewer",version:"1.0.0"};
+const info={name:"Garage88 Telegram Reviewer",version:"1.2.0"};
 const text=(v:unknown)=>({type:"text",text:JSON.stringify(v)});
 function validateOrigin(request:Request){
   const origin=request.headers.get("origin");
@@ -24,7 +25,7 @@ export const POST:APIRoute=async({request})=>{
   if(msg.method==="notifications/initialized"||msg.method.startsWith("notifications/"))return new Response(null,{status:202,headers:HEADERS});
   if(msg.method==="initialize"){
     const requested=msg.params?.protocolVersion;
-    return rpc(id,{protocolVersion:versions.includes(requested)?requested:"2025-11-25",capabilities:{tools:{listChanged:false}},serverInfo:info,instructions:"Private staging reviewer. Read first, confirm with user before apply. No publishing or production status changes."});
+    return rpc(id,{protocolVersion:versions.includes(requested)?requested:"2025-11-25",capabilities:{tools:{listChanged:false}},serverInfo:info,instructions:"Private staging reviewer. Read first, confirm with user before apply. Publish only after explicit approval of a reviewed POST_NEW listing."});
   }
   if(msg.method==="ping")return rpc(id,{});
   if(msg.method==="tools/list")return rpc(id,{tools:TOOLS});
@@ -43,6 +44,7 @@ export const POST:APIRoute=async({request})=>{
     else if(name==="get_telegram_review")result=await inspectReview(client,requireId(args.id));
     else if(name==="check_telegram_live_inventory")result=await checkMatch(client,requireId(args.id),args.corrections??{});
     else if(name==="apply_telegram_review")result=await applyReview(client,requireId(args.id),args);
+    else if(name==="publish_telegram_review")result=await directPublish(client,requireId(args.id),args);
     else return rpcErr(id,-32602,"Unknown tool");
     return rpc(id,{content:[text(result)]});
   }catch(e){
