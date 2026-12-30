@@ -1,3 +1,4 @@
+
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { createClient } from "@supabase/supabase-js";
@@ -63,7 +64,9 @@ export const POST: APIRoute = async ({ params }) => {
       throw new Error("R2_BUCKET binding tidak tersedia");
     }
 
-    const publicBase = getRequiredEnv("R2_PUBLIC_URL").replace(/\/+$/, "");
+    const publicBase = getRequiredEnv("R2_PUBLIC_URL")
+      .replace(/\/+$/, "");
+
     const briaToken = getRequiredEnv("BRIA_API_TOKEN");
 
     // Ambil foto asli pertama berdasarkan sort_order.
@@ -74,7 +77,9 @@ export const POST: APIRoute = async ({ params }) => {
       .order("sort_order", { ascending: true });
 
     if (imagesError) {
-      throw new Error(`Gagal mengambil foto mobil: ${imagesError.message}`);
+      throw new Error(
+        `Gagal mengambil foto mobil: ${imagesError.message}`
+      );
     }
 
     const sourceImageUrl = String(
@@ -88,316 +93,168 @@ export const POST: APIRoute = async ({ params }) => {
       );
     }
 
-    
-const sceneDescription = `
-PREMIUM LUXURY AUTOMOTIVE COMMERCIAL PHOTOGRAPHY.
-MINIMALIST MEDIUM SILVER GREY AUTOMOTIVE STUDIO.
+    // GARAGE88 ADIGSI-AI
+    // Premium Urban Boulevard
+    // PhotoRoom-inspired automotive photography.
 
-1. VEHICLE SCALE AND POSITION - CRITICAL
+    const sceneDescription = `
+PHOTOREALISTIC PREMIUM AUTOMOTIVE COMMERCIAL PHOTOGRAPHY.
 
-Keep the vehicle at a controlled medium-large scale.
+Create a luxurious modern urban boulevard environment
+for a professional automotive dealership advertisement.
 
-The vehicle must remain completely visible within the frame.
+VEHICLE PRESERVATION:
 
-Do not crop any part of the vehicle.
+Preserve the exact original vehicle from the input image.
+Maintain its original body shape, proportions, paint color,
+wheels, tires, headlights, grille, badges, windows,
+mirrors, accessories and license plate.
 
-Maintain the original vehicle size, scale and position
-as closely as possible to the source image.
+Preserve the original camera angle, viewing direction
+and perspective of the vehicle.
 
-Position the vehicle in the lower-middle portion
-of the portrait composition.
+Do not redesign, retouch, replace, rotate or distort
+the original vehicle.
 
-Maintain generous negative space above the vehicle.
+The vehicle must remain sharp, realistic and detailed.
 
-Do not enlarge the vehicle.
-Do not create an oversized vehicle.
-Do not create an extreme close-up.
+BACKGROUND:
 
-The vehicle must remain naturally grounded
-on the studio floor.
+A beautiful modern metropolitan business district,
+inspired by premium urban boulevards in Jakarta.
 
-2. VEHICLE IDENTITY - ABSOLUTELY CRITICAL
+Contemporary blue-tinted glass skyscrapers,
+elegant modern architecture and lush green tropical
+street trees on both sides of the boulevard.
 
-Preserve the exact original vehicle.
+The buildings should form a realistic modern city
+skyline in the middle distance.
 
-Maintain:
-- Original body shape and proportions.
-- Original paint color.
-- Original wheels and rims.
-- Original tires.
-- Original headlights and taillights.
-- Original grille.
-- Original badges and emblems.
-- Original windows and mirrors.
-- Original license plate.
-- Original door handles.
-- All original vehicle details.
+Bright natural blue sky with a few soft white clouds.
 
-Do not redesign the vehicle.
-Do not replace the vehicle.
-Do not change the vehicle model.
-Do not modify any vehicle components.
-Do not add or remove accessories.
-Do not change the original paint color.
+Keep the upper portion of the image visually clean,
+bright and spacious, with generous open blue sky.
 
-The vehicle must remain photorealistic
-and highly detailed.
+The background must feel authentic, sophisticated,
+clean, expensive and naturally photographed.
 
-3. CAMERA AND VIEW
+No recognizable commercial signs or advertisements.
+No additional vehicles.
+No pedestrians.
+No crowds.
+No street traffic.
 
-Maintain the original camera angle and perspective
-from the source vehicle image.
+ROAD AND GROUND:
 
-Preserve the natural front three-quarter
-automotive viewing angle when present.
+A wide, clean, dry grey asphalt boulevard.
 
-Do not rotate the vehicle.
-Do not change the viewing direction.
-Do not create a different camera angle.
-Do not dramatically change perspective.
+Natural asphalt texture with realistic perspective
+leading into the background.
 
-The vehicle must look like a real professionally
-photographed automobile.
+The lower foreground should contain uninterrupted
+clean asphalt with sufficient open space for
+additional advertising graphics.
 
-4. BACKGROUND - PREMIUM MEDIUM SILVER GREY STUDIO
+No prominent lane markings.
+No reflective wet surfaces.
+No puddles.
+No road damage.
+No artificial studio floor.
+No mirror reflection.
 
-Create a sophisticated premium automotive
-photography studio with a seamless medium silver grey
-background.
+LIGHTING:
 
-The background must have a refined neutral silver grey tone.
+Bright, clear and natural daytime sunlight.
 
-Use a smooth elegant gradient with:
+Balanced exposure with natural highlights,
+realistic shadows and authentic outdoor colors.
 
-- Medium silver grey in the center.
-- Slightly darker silver grey shading
-  along the LEFT vertical side.
-- Slightly darker silver grey shading
-  along the RIGHT vertical side.
-- A naturally brighter central area.
-- Smooth transitions between all tonal areas.
+Use soft natural daylight consistent with
+the original vehicle lighting.
 
-The center background must remain MEDIUM SILVER GREY.
+Maintain realistic paint, chrome and glass details.
 
-Do not make the center pure white.
+Create a realistic contact shadow directly
+underneath the vehicle and tires.
 
-Do not create an excessively bright background.
+The vehicle must appear naturally grounded
+on the asphalt surface.
 
-The darker shading on both sides should be subtle,
-balanced and symmetrical.
+Avoid artificial lighting, excessive contrast,
+strong lens flare or dramatic cinematic effects.
 
-Create a realistic professional studio wall
-that transitions naturally into the floor.
+COMPOSITION:
 
-Add a subtle horizontal transition
-between the studio wall and glossy floor.
+Professional vertical automotive advertisement
+in a 4:5 portrait aspect ratio.
 
-The wall-to-floor boundary must be softly visible
-and elegant, never a sharp artificial line.
+The complete vehicle is the main subject.
 
-The background must feel like a premium
-professional automotive photography studio.
+Position the vehicle horizontally centered,
+slightly below the vertical center of the image.
 
-NO smoke.
-NO fog.
-NO atmospheric clouds.
-NO cinematic haze.
-NO dramatic spotlight.
-NO visible wall corners.
-NO showroom furniture.
-NO pillars.
-NO windows.
-NO outdoor scenery.
-NO road.
-NO people.
-NO props.
-NO additional vehicles.
-
-5. LIGHTING - SOFT PREMIUM STUDIO LIGHTING
-
-Use professional luxury automotive studio lighting.
-
-Soft, large and diffused lighting from above
-and slightly in front of the vehicle.
-
-Create realistic controlled highlights on:
-- Hood.
-- Roof.
-- Windshield.
-- Grille.
-- Headlights.
-- Side panels.
-- Chrome details.
-
-Use balanced soft illumination.
-
-The vehicle must remain clearly visible,
-well exposed and naturally illuminated.
-
-Maintain realistic paint reflections
-and natural material characteristics.
-
-Avoid harsh highlights and excessive contrast.
-
-Do not overexpose the vehicle.
-
-Do not create artificial glowing edges.
-
-No blue lighting.
-No red lighting.
-No purple lighting.
-No neon lighting.
-No colored lighting.
-
-6. FLOOR - PREMIUM SILVER GREY SATIN STUDIO FLOOR
-
-Create a smooth medium silver grey studio floor.
-
-Use a refined satin-gloss finish, not a mirror finish.
-
-The floor should look clean, premium and softly reflective,
-with a natural matte-satin appearance.
-
-The floor color should visually match
-the silver grey background.
-
-7. REFLECTION - EXTREMELY SUBTLE
-
-Keep vehicle reflection extremely faint and minimal.
-
-Only allow a very soft, low-opacity reflection
-directly beneath the tires and lower vehicle body.
-
-Reflection should fade quickly into the floor
-and must not extend far below the vehicle.
-
-The reflection must be barely noticeable
-and must never compete with the actual vehicle.
-
-Prioritize realistic tire contact shadows
-over vehicle reflection.
-
-ABSOLUTELY NO:
-- Full vehicle reflection.
-- Mirror-like reflection.
-- Strong or sharp reflection.
-- Inverted duplicate image of the vehicle.
-- Long reflection extending across the floor.
-- Wet or polished mirror floor appearance.
-- Artificial reflected objects.
-
-8. CONTACT SHADOW
-
-Maintain realistic soft contact shadows
-directly beneath the tires.
-
-The shadows should be:
-- Natural.
-- Soft.
-- Subtle.
-- Realistic.
-- Closely connected to the tires.
-- Naturally blended into the studio floor.
-
-Avoid oversized dark shadows.
-
-Avoid artificial floating vehicle effects.
-
-9. COMPOSITION
-
-Use a premium luxury automotive portrait composition.
-
-Maintain generous negative space above the vehicle.
-
-Keep the vehicle in the lower-middle portion
-of the composition.
-
-Do not place the roof too close to the top edge.
-
-Do not push the vehicle against the left
-or right edges.
-
-Keep the complete vehicle comfortably
-inside the portrait frame.
-
-Maintain balanced proportions
-and a sophisticated commercial photography aesthetic.
-
-10. FINAL VISUAL STYLE
-
-High-end luxury automotive dealership photography.
-
-Premium minimalist medium silver grey studio.
-
-Sophisticated silver grey gradient background.
-
-Slightly darker vertical shading on both sides.
-
-Naturally brighter center background.
-
-Smooth glossy silver grey studio floor.
-
-Soft realistic vehicle reflection.
-
-Natural tire contact shadows.
-
-Professional diffused studio lighting.
-
-Photorealistic vehicle details.
-
-Realistic automotive paint and glass.
-
-Clean premium commercial photography.
-
-The final image must look like a professionally
-photographed vehicle inside a luxury automotive
-photography studio.
-
-The overall visual appearance must be consistent
-with premium PhotoRoom automotive studio photography.
-
-ABSOLUTELY NO:
-
-Dark charcoal background.
-Black studio.
-Black floor.
-Pure white background.
-Overexposed white background.
-Blue background.
-Colored background.
-Smoke.
-Fog.
-Atmospheric clouds.
-Cinematic haze.
-Dramatic spotlight.
-Neon lighting.
-Colored lighting.
-Furniture.
-Pillars.
-Windows.
-People.
-Props.
-Additional vehicles.
-Road.
-Outdoor scenery.
-Text.
-Price.
-Specifications.
-Watermark.
-Invented logos.
-Modified vehicle.
-Changed vehicle color.
-Changed wheels.
-Changed vehicle model.
-Changed camera angle.
-Oversized vehicle.
-Extreme close-up.
-Cropped vehicle.
-Distorted vehicle.
-Artificial reflection.
-Duplicated vehicle.
+Keep the vehicle fully visible with comfortable
+margins on the left and right.
+
+Maintain generous open sky above the vehicle
+for an advertising headline.
+
+Maintain generous clean asphalt below the vehicle
+for pricing and additional advertising information.
+
+The background perspective must align naturally
+with the original vehicle perspective.
+
+Use realistic architectural scale and natural
+street-level automotive photography composition.
+
+VISUAL STYLE:
+
+High-end automotive dealership advertising.
+Premium commercial car photography.
+Bright and refreshing outdoor environment.
+Modern urban skyline.
+Natural green trees.
+Clear blue sky.
+Realistic clean asphalt.
+Photorealistic details.
+Natural colors.
+Professional automotive catalog quality.
+
+The final image should resemble a high-quality
+PhotoRoom automotive lifestyle background,
+not an artificial CGI rendering.
+
+STRICT EXCLUSIONS:
+
+No generated text.
+No typography.
+No prices.
+No watermarks.
+No additional logos.
+No license plate modifications.
+No vehicle modifications.
+No duplicated vehicles.
+No additional cars.
+No pedestrians.
+No blurry vehicle.
+No motion blur on the vehicle.
+No excessive background blur.
+No smoke.
+No fog.
+No rain.
+No artificial haze.
+No neon lights.
+No dramatic sunset.
+No nighttime.
+No studio background.
+No wet asphalt.
+No mirror reflections.
+No excessive saturation.
+No cartoon or illustration style.
+No cropped vehicle.
+No distorted proportions.
 `;
-
 
     // Generate image using Bria AI.
     const briaResponse = await fetch(
@@ -410,25 +267,40 @@ Duplicated vehicle.
         },
         body: JSON.stringify({
           image_url: sourceImageUrl,
+
           mode: "high_control",
+
           scene_description: sceneDescription,
+
           placement_type: "custom_coordinates",
-          foreground_image_size: [720, 540],
-          foreground_image_location: [155, 390],
+
+          // Vehicle foreground size
+          foreground_image_size: [860, 645],
+
+          // Horizontally centered
+          // with generous top and bottom space
+          foreground_image_location: [110, 390],
+
+          // Instagram portrait 4:5
           shot_size: [1080, 1350],
+
           num_results: 1,
+
           original_quality: true,
+
           optimize_description: false,
+
           sync: true,
         }),
       }
     );
 
-    const briaBody = await briaResponse.json().catch(() => null) as {
-      result?: unknown;
-      message?: string;
-      error?: string;
-    } | null;
+    const briaBody = await briaResponse.json()
+      .catch(() => null) as {
+        result?: unknown;
+        message?: string;
+        error?: string;
+      } | null;
 
     if (!briaResponse.ok) {
       throw new Error(
@@ -441,7 +313,11 @@ Duplicated vehicle.
     }
 
     const result = briaBody?.result;
-    const firstResult = Array.isArray(result) ? result[0] : null;
+
+    const firstResult = Array.isArray(result)
+      ? result[0]
+      : null;
+
     const generatedUrl = Array.isArray(firstResult)
       ? firstResult[0]
       : firstResult;
@@ -451,7 +327,9 @@ Duplicated vehicle.
       !/^https:\/\/[^\s]+$/i.test(generatedUrl)
     ) {
       throw new Error(
-        `URL hasil Bria tidak ditemukan: ${JSON.stringify(briaBody)}`
+        `URL hasil Bria tidak ditemukan: ${
+          JSON.stringify(briaBody)
+        }`
       );
     }
 
@@ -478,11 +356,15 @@ Duplicated vehicle.
 
     if (!ext) {
       throw new Error(
-        `Format gambar tidak didukung: ${contentType || "unknown"}`
+        `Format gambar tidak didukung: ${
+          contentType || "unknown"
+        }`
       );
     }
 
-    const bytes = new Uint8Array(await imageResponse.arrayBuffer());
+    const bytes = new Uint8Array(
+      await imageResponse.arrayBuffer()
+    );
 
     if (!bytes.length) {
       throw new Error("Hasil gambar Bria kosong");
@@ -501,15 +383,20 @@ Duplicated vehicle.
 
     const publicUrl = `${publicBase}/${path}`;
 
-    // Update hanya kolom PhotoRoom Polos yang sudah dipakai sistem.
+    // Update hanya kolom PhotoRoom Polos
+    // yang sudah dipakai sistem.
     const { error: updateError } = await supabase
       .from("cars")
-      .update({ cover_source_image_url: publicUrl })
+      .update({
+        cover_source_image_url: publicUrl,
+      })
       .eq("id", id);
 
     if (updateError) {
       throw new Error(
-        `Gambar tersimpan di R2 tetapi database gagal diperbarui: ${updateError.message}`
+        `Gambar tersimpan di R2 tetapi database gagal diperbarui: ${
+          updateError.message
+        }`
       );
     }
 
@@ -518,13 +405,16 @@ Duplicated vehicle.
       cover_source_image_url: publicUrl,
       message: "ADIGSI-AI berhasil dibuat",
     });
+
   } catch (error) {
     console.error("generate-adigsi-ai:", error);
 
     return Response.json(
       {
         ok: false,
-        error: error instanceof Error ? error.message : String(error),
+        error: error instanceof Error
+          ? error.message
+          : String(error),
       },
       { status: 500 }
     );
