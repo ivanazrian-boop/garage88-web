@@ -95,14 +95,18 @@ export const POST: APIRoute = async ({ params }) => {
 
     // ====================================================
     // GARAGE88 ADIGSI-AI
-    // PREMIUM URBAN BOULEVARD V2
+    // PREMIUM URBAN BOULEVARD V4
+    // BLUE SKY & VOLUMETRIC PUFFY CLOUDS
     // ====================================================
 
     const sceneDescription = `
 PREMIUM PHOTOREALISTIC AUTOMOTIVE COMMERCIAL PHOTOGRAPHY.
 
 A luxurious, spacious modern metropolitan boulevard
-on a beautiful clear sunny day.
+on a beautiful bright tropical sunny day.
+
+A vibrant natural blue sky filled with beautiful
+large, thick, fluffy white cumulus clouds.
 
 The visual style should resemble a premium professional
 automotive dealership advertising photograph.
@@ -132,32 +136,69 @@ enlarge or distort the vehicle.
 Keep the entire original vehicle sharp,
 photorealistic and completely visible.
 
-2. SKY AND UPPER COMPOSITION - HIGHEST PRIORITY
+2. BLUE SKY AND VOLUMETRIC CUMULUS CLOUDS
 
 Create a large, open and beautiful natural blue sky.
 
-The upper 30 percent of the entire portrait image
-must consist predominantly of unobstructed blue sky.
+The upper 35 percent of the entire portrait composition
+should be dominated by blue sky and beautiful white clouds.
 
-Extend the visible sky naturally toward the middle
-of the background.
+Use a rich but natural medium sky-blue color.
 
-Use a soft, natural light-to-medium blue sky
-with a few small white clouds near the outer edges.
+Create large, thick, fluffy, three-dimensional
+white cumulus clouds with realistic volume and depth.
 
-Keep the upper center of the image clean,
-bright, spacious and visually uncluttered.
+The clouds should have:
 
-This open sky area will be used for advertising titles.
+- Soft cotton-like shapes.
+- Large rounded cloud formations.
+- Thick volumetric structures.
+- Natural bright white sunlit surfaces.
+- Subtle soft grey shading underneath.
+- Realistic layered depth.
+- Organic and irregular edges.
+- Beautiful natural highlights.
+- Realistic tropical daytime atmosphere.
 
-The central sky must remain clean and simple.
+The clouds should occupy approximately
+40 to 50 percent of the visible sky area.
 
-No large buildings in the uppermost portion.
-No tree branches covering the upper center.
+Maintain beautiful open blue sky between
+the individual cloud formations.
+
+Place larger cloud formations behind the distant skyline
+and toward the upper left and upper right portions.
+
+Allow some beautiful thick clouds to extend
+naturally across the upper background.
+
+Keep the central headline area visually balanced,
+bright and relatively uncluttered.
+
+The clouds must feel alive, fresh, expressive
+and naturally formed.
+
+Create an uplifting premium tropical atmosphere
+similar to a beautiful sunny afternoon in Jakarta.
+
+The sky must not look empty, flat or artificial.
+
+Avoid a completely cloudless sky.
+Avoid small scattered insignificant clouds.
+Avoid thin wispy cirrus clouds as the dominant cloud type.
+Avoid flat two-dimensional clouds.
+Avoid dark grey storm clouds.
+Avoid thunderstorms.
+Avoid overcast weather.
+Avoid fog and haze.
+Avoid dramatic sunset colors.
+
+Keep the scene bright, sunny, optimistic
+and naturally photorealistic.
+
+No buildings extending into the uppermost portion.
 No overhead wires.
-No streetlights extending into the upper center.
-No large distracting clouds.
-No dark objects behind the headline area.
+No tree branches covering the upper center.
 
 3. DISTANT CITY SKYLINE
 
@@ -171,7 +212,7 @@ The skyscrapers must appear distant,
 moderately sized and naturally proportioned.
 
 Show the complete tops of the buildings
-with visible blue sky above them.
+with visible blue sky and fluffy clouds above them.
 
 Do not place large buildings directly
 behind or immediately beside the vehicle.
@@ -190,6 +231,9 @@ Use muted blue-grey glass facades
 with realistic architectural details.
 
 Avoid intensely saturated blue glass.
+
+The skyline should blend naturally with
+the beautiful tropical blue sky and thick white clouds.
 
 4. GREENERY AND LANDSCAPING
 
@@ -257,9 +301,13 @@ not like an artificial studio floor.
 
 6. LIGHTING AND EXPOSURE
 
-Use beautiful natural late-morning daylight.
+Use beautiful natural late-morning daylight
+on a bright tropical partly cloudy day.
 
 Soft, balanced outdoor illumination.
+
+Create natural daylight that complements
+the bright blue sky and thick white clouds.
 
 Realistic automotive paint highlights
 and natural reflections on glass and chrome.
@@ -271,6 +319,11 @@ premium and refined.
 
 Use realistic colors with slightly restrained
 background saturation.
+
+The blue sky should appear vivid but natural.
+
+The white clouds must have realistic highlights
+without losing their volumetric details.
 
 Avoid extreme contrast.
 Avoid harsh highlights.
@@ -316,13 +369,20 @@ with comfortable left and right margins.
 Maintain three clean visual regions:
 
 UPPER REGION:
-Spacious blue sky and distant city skyline
-for advertising headlines.
+
+Beautiful expansive natural blue sky,
+large thick fluffy white cumulus clouds,
+and a distant modern city skyline.
+
+The upper region should feel lively,
+fresh, spacious and premium.
 
 MIDDLE REGION:
+
 The original vehicle as the dominant subject.
 
 LOWER REGION:
+
 Clean, uninterrupted medium-light grey asphalt
 for prices and vehicle specifications.
 
@@ -336,7 +396,10 @@ to compete with the vehicle.
 
 Premium automotive commercial advertising.
 Luxury modern urban boulevard.
-Large open blue sky.
+Beautiful expansive blue sky.
+Large thick fluffy white cumulus clouds.
+Natural volumetric cloud formations.
+Bright tropical sunny atmosphere.
 Distant elegant metropolitan skyline.
 Natural muted green roadside trees.
 Clean smooth grey asphalt.
@@ -347,7 +410,10 @@ High-quality automotive catalog photography.
 
 The final result must resemble a professionally
 photographed vehicle on a prestigious modern
-city boulevard.
+city boulevard during a beautiful tropical day.
+
+The sky should appear particularly beautiful,
+fresh, lively and naturally photorealistic.
 
 The overall appearance should be clean,
 luxurious, realistic and suitable for a consistent
@@ -355,13 +421,14 @@ premium used-car dealership catalog.
 
 10. STRICT EXCLUSIONS
 
-No text.
+No generated text.
 No typography.
 No prices.
 No watermarks.
 No added logos.
 No advertisements.
 No billboards.
+No roadside signs.
 No additional cars.
 No pedestrians.
 No traffic.
@@ -379,6 +446,11 @@ No smoke.
 No fog.
 No cinematic haze.
 No rain.
+No thunderstorms.
+No dark storm clouds.
+No overcast sky.
+No flat artificial clouds.
+No empty cloudless sky.
 No sunset.
 No nighttime.
 No neon lights.
@@ -412,10 +484,10 @@ No artificial CGI appearance.
 
           placement_type: "custom_coordinates",
 
-          // Pertahankan ukuran kendaraan V1.
+          // Pertahankan ukuran kendaraan.
           foreground_image_size: [860, 645],
 
-          // Pertahankan posisi kendaraan V1.
+          // Pertahankan posisi kendaraan.
           foreground_image_location: [110, 390],
 
           // Instagram portrait 4:5.
