@@ -93,167 +93,305 @@ export const POST: APIRoute = async ({ params }) => {
       );
     }
 
+    // ====================================================
     // GARAGE88 ADIGSI-AI
-    // Premium Urban Boulevard
-    // PhotoRoom-inspired automotive photography.
+    // PREMIUM URBAN BOULEVARD V2
+    // ====================================================
 
     const sceneDescription = `
-PHOTOREALISTIC PREMIUM AUTOMOTIVE COMMERCIAL PHOTOGRAPHY.
+PREMIUM PHOTOREALISTIC AUTOMOTIVE COMMERCIAL PHOTOGRAPHY.
 
-Create a luxurious modern urban boulevard environment
-for a professional automotive dealership advertisement.
+A luxurious, spacious modern metropolitan boulevard
+on a beautiful clear sunny day.
 
-VEHICLE PRESERVATION:
+The visual style should resemble a premium professional
+automotive dealership advertising photograph.
 
-Preserve the exact original vehicle from the input image.
-Maintain its original body shape, proportions, paint color,
-wheels, tires, headlights, grille, badges, windows,
-mirrors, accessories and license plate.
+1. ORIGINAL VEHICLE - CRITICAL
 
-Preserve the original camera angle, viewing direction
-and perspective of the vehicle.
+Preserve the exact original vehicle from the source image.
 
-Do not redesign, retouch, replace, rotate or distort
-the original vehicle.
+Maintain its original:
+- Body shape and proportions.
+- Paint color.
+- Wheels and rims.
+- Tires.
+- Headlights and taillights.
+- Grille.
+- Badges and emblems.
+- Windows and mirrors.
+- Accessories.
+- License plate.
 
-The vehicle must remain sharp, realistic and detailed.
+Preserve the original vehicle camera angle,
+viewing direction and perspective.
 
-BACKGROUND:
+Do not redesign, retouch, replace, rotate,
+enlarge or distort the vehicle.
 
-A beautiful modern metropolitan business district,
-inspired by premium urban boulevards in Jakarta.
+Keep the entire original vehicle sharp,
+photorealistic and completely visible.
 
-Contemporary blue-tinted glass skyscrapers,
-elegant modern architecture and lush green tropical
-street trees on both sides of the boulevard.
+2. SKY AND UPPER COMPOSITION - HIGHEST PRIORITY
 
-The buildings should form a realistic modern city
-skyline in the middle distance.
+Create a large, open and beautiful natural blue sky.
 
-Bright natural blue sky with a few soft white clouds.
+The upper 30 percent of the entire portrait image
+must consist predominantly of unobstructed blue sky.
 
-Keep the upper portion of the image visually clean,
-bright and spacious, with generous open blue sky.
+Extend the visible sky naturally toward the middle
+of the background.
 
-The background must feel authentic, sophisticated,
-clean, expensive and naturally photographed.
+Use a soft, natural light-to-medium blue sky
+with a few small white clouds near the outer edges.
 
-No recognizable commercial signs or advertisements.
-No additional vehicles.
-No pedestrians.
-No crowds.
-No street traffic.
+Keep the upper center of the image clean,
+bright, spacious and visually uncluttered.
 
-ROAD AND GROUND:
+This open sky area will be used for advertising titles.
 
-A wide, clean, dry grey asphalt boulevard.
+The central sky must remain clean and simple.
 
-Natural asphalt texture with realistic perspective
-leading into the background.
+No large buildings in the uppermost portion.
+No tree branches covering the upper center.
+No overhead wires.
+No streetlights extending into the upper center.
+No large distracting clouds.
+No dark objects behind the headline area.
 
-The lower foreground should contain uninterrupted
-clean asphalt with sufficient open space for
-additional advertising graphics.
+3. DISTANT CITY SKYLINE
 
-No prominent lane markings.
-No reflective wet surfaces.
+Create a sophisticated modern metropolitan skyline
+inspired by the premium business districts of Jakarta.
+
+Use elegant contemporary glass skyscrapers
+located far in the background.
+
+The skyscrapers must appear distant,
+moderately sized and naturally proportioned.
+
+Show the complete tops of the buildings
+with visible blue sky above them.
+
+Do not place large buildings directly
+behind or immediately beside the vehicle.
+
+No buildings dominating the upper half of the image.
+
+No extreme close-up architecture.
+No giant glass facades.
+No oversized skyscrapers.
+No buildings extending beyond the top image edge.
+
+The skyline should appear as a refined architectural
+element in the distance rather than the main subject.
+
+Use muted blue-grey glass facades
+with realistic architectural details.
+
+Avoid intensely saturated blue glass.
+
+4. GREENERY AND LANDSCAPING
+
+Create elegant roadside landscaping
+with natural green tropical trees.
+
+Position trees primarily along the left
+and right sides of the boulevard.
+
+Use balanced, realistic medium green foliage.
+
+Keep the trees slightly lower than the distant skyline.
+
+The center upper background must remain open.
+
+Use natural greens with restrained saturation.
+
+Avoid artificial bright lime green.
+Avoid yellow-green foliage.
+Avoid neon green.
+Avoid excessive vegetation.
+Avoid trees dominating the composition.
+
+The landscaping should complement the vehicle
+without competing with it.
+
+5. ROAD AND FOREGROUND - CRITICAL
+
+Create a wide, clean, dry and smooth grey asphalt
+boulevard suitable for premium automotive photography.
+
+The road surface must have a refined,
+medium-light neutral grey appearance.
+
+Use fine, subtle asphalt texture
+with natural perspective.
+
+Avoid excessive grain or rough asphalt texture.
+
+The lower 25 percent of the image must remain
+clean, uninterrupted grey asphalt.
+
+This lower area will be used for displaying
+vehicle pricing and specifications.
+
+The entire advertising foreground should be
+visually simple and consistent.
+
+ABSOLUTELY NO ROAD MARKINGS.
+
+No white lane markings.
+No yellow lane markings.
+No arrows.
+No pedestrian crossings.
+No painted symbols.
+No road lettering.
+No cracks.
+No potholes.
 No puddles.
-No road damage.
-No artificial studio floor.
-No mirror reflection.
+No manhole covers.
+No distracting objects on the asphalt.
 
-LIGHTING:
+The road must look natural and realistic,
+not like an artificial studio floor.
 
-Bright, clear and natural daytime sunlight.
+6. LIGHTING AND EXPOSURE
 
-Balanced exposure with natural highlights,
-realistic shadows and authentic outdoor colors.
+Use beautiful natural late-morning daylight.
 
-Use soft natural daylight consistent with
-the original vehicle lighting.
+Soft, balanced outdoor illumination.
 
-Maintain realistic paint, chrome and glass details.
+Realistic automotive paint highlights
+and natural reflections on glass and chrome.
 
-Create a realistic contact shadow directly
-underneath the vehicle and tires.
+Maintain natural exposure on the vehicle.
 
-The vehicle must appear naturally grounded
-on the asphalt surface.
+The background should be bright, inviting,
+premium and refined.
 
-Avoid artificial lighting, excessive contrast,
-strong lens flare or dramatic cinematic effects.
+Use realistic colors with slightly restrained
+background saturation.
 
-COMPOSITION:
+Avoid extreme contrast.
+Avoid harsh highlights.
+Avoid overexposure.
+Avoid dramatic cinematic lighting.
+Avoid artificial glow.
+Avoid lens flare.
+Avoid excessive HDR effects.
 
-Professional vertical automotive advertisement
-in a 4:5 portrait aspect ratio.
+The vehicle must remain the strongest
+visual subject of the image.
 
-The complete vehicle is the main subject.
+7. NATURAL VEHICLE CONTACT SHADOW
 
-Position the vehicle horizontally centered,
-slightly below the vertical center of the image.
+Create a realistic soft contact shadow
+directly underneath the vehicle and tires.
 
-Keep the vehicle fully visible with comfortable
-margins on the left and right.
+The shadow must connect naturally
+with the asphalt surface.
 
-Maintain generous open sky above the vehicle
-for an advertising headline.
+Keep it soft, natural and believable.
 
-Maintain generous clean asphalt below the vehicle
-for pricing and additional advertising information.
+The tires must appear firmly grounded.
 
-The background perspective must align naturally
-with the original vehicle perspective.
+Avoid oversized dark shadows.
+Avoid exceptionally harsh shadows.
+Avoid artificial floating vehicle effects.
 
-Use realistic architectural scale and natural
-street-level automotive photography composition.
+No mirrored vehicle reflection.
+No wet road reflection.
+No artificial floor reflection.
 
-VISUAL STYLE:
+8. PORTRAIT ADVERTISING COMPOSITION
 
-High-end automotive dealership advertising.
-Premium commercial car photography.
-Bright and refreshing outdoor environment.
-Modern urban skyline.
-Natural green trees.
-Clear blue sky.
-Realistic clean asphalt.
-Photorealistic details.
-Natural colors.
-Professional automotive catalog quality.
+Use a professional 4:5 portrait composition.
 
-The final image should resemble a high-quality
-PhotoRoom automotive lifestyle background,
-not an artificial CGI rendering.
+Horizontally center the original vehicle
+slightly below the vertical center.
 
-STRICT EXCLUSIONS:
+Keep the complete vehicle fully visible
+with comfortable left and right margins.
 
-No generated text.
+Maintain three clean visual regions:
+
+UPPER REGION:
+Spacious blue sky and distant city skyline
+for advertising headlines.
+
+MIDDLE REGION:
+The original vehicle as the dominant subject.
+
+LOWER REGION:
+Clean, uninterrupted medium-light grey asphalt
+for prices and vehicle specifications.
+
+The entire composition should feel balanced,
+spacious, natural and professionally photographed.
+
+Do not allow background elements
+to compete with the vehicle.
+
+9. FINAL VISUAL STYLE
+
+Premium automotive commercial advertising.
+Luxury modern urban boulevard.
+Large open blue sky.
+Distant elegant metropolitan skyline.
+Natural muted green roadside trees.
+Clean smooth grey asphalt.
+Soft realistic contact shadows.
+Natural bright daylight.
+Balanced realistic color saturation.
+High-quality automotive catalog photography.
+
+The final result must resemble a professionally
+photographed vehicle on a prestigious modern
+city boulevard.
+
+The overall appearance should be clean,
+luxurious, realistic and suitable for a consistent
+premium used-car dealership catalog.
+
+10. STRICT EXCLUSIONS
+
+No text.
 No typography.
 No prices.
 No watermarks.
-No additional logos.
-No license plate modifications.
-No vehicle modifications.
-No duplicated vehicles.
+No added logos.
+No advertisements.
+No billboards.
 No additional cars.
 No pedestrians.
-No blurry vehicle.
-No motion blur on the vehicle.
-No excessive background blur.
+No traffic.
+No road markings.
+No white or yellow lines.
+No oversized buildings.
+No close-up architecture.
+No buildings cropped by the top edge.
+No trees blocking the upper center.
+No excessive background saturation.
+No yellow-green foliage.
+No rough asphalt texture.
+No wet asphalt.
 No smoke.
 No fog.
+No cinematic haze.
 No rain.
-No artificial haze.
-No neon lights.
-No dramatic sunset.
+No sunset.
 No nighttime.
+No neon lights.
 No studio background.
-No wet asphalt.
-No mirror reflections.
-No excessive saturation.
-No cartoon or illustration style.
+No mirror reflection.
+No modified vehicle.
+No altered license plate.
+No changed paint color.
+No changed wheels.
+No vehicle distortion.
 No cropped vehicle.
-No distorted proportions.
+No duplicated vehicle.
+No artificial CGI appearance.
 `;
 
     // Generate image using Bria AI.
@@ -274,14 +412,13 @@ No distorted proportions.
 
           placement_type: "custom_coordinates",
 
-          // Vehicle foreground size
+          // Pertahankan ukuran kendaraan V1.
           foreground_image_size: [860, 645],
 
-          // Horizontally centered
-          // with generous top and bottom space
+          // Pertahankan posisi kendaraan V1.
           foreground_image_location: [110, 390],
 
-          // Instagram portrait 4:5
+          // Instagram portrait 4:5.
           shot_size: [1080, 1350],
 
           num_results: 1,
