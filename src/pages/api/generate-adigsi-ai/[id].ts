@@ -95,7 +95,8 @@ export const POST: APIRoute = async ({ params }) => {
 
     // ====================================================
     // GARAGE88 ADIGSI-AI
-    // PREMIUM URBAN BOULEVARD V2
+    // PREMIUM URBAN BOULEVARD V3
+    // CUSTOM GARAGE 88 JAKARTA ROAD SIGN
     // ====================================================
 
     const sceneDescription = `
@@ -216,7 +217,76 @@ Avoid trees dominating the composition.
 The landscaping should complement the vehicle
 without competing with it.
 
-5. ROAD AND FOREGROUND - CRITICAL
+5. GARAGE 88 JAKARTA ROADSIDE DIRECTIONAL SIGN
+
+Add exactly ONE realistic roadside directional sign
+on the right side of the boulevard.
+
+The sign must look like an authentic physical
+directional road sign installed beside the road.
+
+SIGN APPEARANCE:
+
+- Rectangular dark forest green metal sign.
+- Thin white rectangular border.
+- Clean white uppercase lettering.
+- Simple white right-pointing directional arrow.
+- Mounted on a slim galvanized metal pole.
+- Professional modern road signage design.
+- Realistic materials and outdoor lighting.
+
+The sign must display the following exact text:
+
+GARAGE 88
+JAKARTA
+
+Include a simple white arrow pointing to the right.
+
+The sign must contain no other text.
+
+SIGN PLACEMENT:
+
+Position the sign near the right edge of the image,
+beside the roadside landscaping.
+
+Place it naturally in the middle-distance background,
+slightly behind the vehicle.
+
+Keep the sign below and outside the main
+advertising headline area.
+
+The sign must remain clearly visible
+without overlapping the vehicle.
+
+The sign should occupy approximately
+15 to 18 percent of the image width.
+
+Use a realistic roadside scale.
+
+The sign should be noticeable and readable
+but must not dominate the composition.
+
+Maintain realistic perspective and proportions.
+
+The sign must blend naturally with
+the surrounding architecture and greenery.
+
+It must look like a real directional road sign
+captured in the original photograph.
+
+Do not create a large advertising billboard.
+Do not create a floating logo.
+Do not create a yellow sign.
+Do not create a neon sign.
+Do not create multiple signs.
+Do not create oversized lettering.
+Do not place the sign in the middle of the road.
+Do not place the sign in front of the vehicle.
+Do not cover the vehicle.
+Do not cover the upper headline area.
+Do not add any other text.
+
+6. ROAD AND FOREGROUND - CRITICAL
 
 Create a wide, clean, dry and smooth grey asphalt
 boulevard suitable for premium automotive photography.
@@ -242,7 +312,7 @@ ABSOLUTELY NO ROAD MARKINGS.
 
 No white lane markings.
 No yellow lane markings.
-No arrows.
+No arrows painted on the road.
 No pedestrian crossings.
 No painted symbols.
 No road lettering.
@@ -255,7 +325,7 @@ No distracting objects on the asphalt.
 The road must look natural and realistic,
 not like an artificial studio floor.
 
-6. LIGHTING AND EXPOSURE
+7. LIGHTING AND EXPOSURE
 
 Use beautiful natural late-morning daylight.
 
@@ -283,7 +353,7 @@ Avoid excessive HDR effects.
 The vehicle must remain the strongest
 visual subject of the image.
 
-7. NATURAL VEHICLE CONTACT SHADOW
+8. NATURAL VEHICLE CONTACT SHADOW
 
 Create a realistic soft contact shadow
 directly underneath the vehicle and tires.
@@ -303,7 +373,7 @@ No mirrored vehicle reflection.
 No wet road reflection.
 No artificial floor reflection.
 
-8. PORTRAIT ADVERTISING COMPOSITION
+9. PORTRAIT ADVERTISING COMPOSITION
 
 Use a professional 4:5 portrait composition.
 
@@ -316,13 +386,18 @@ with comfortable left and right margins.
 Maintain three clean visual regions:
 
 UPPER REGION:
+
 Spacious blue sky and distant city skyline
 for advertising headlines.
 
 MIDDLE REGION:
-The original vehicle as the dominant subject.
+
+The original vehicle as the dominant subject,
+with one small Garage 88 Jakarta directional sign
+located naturally beside the road on the right.
 
 LOWER REGION:
+
 Clean, uninterrupted medium-light grey asphalt
 for prices and vehicle specifications.
 
@@ -332,7 +407,7 @@ spacious, natural and professionally photographed.
 Do not allow background elements
 to compete with the vehicle.
 
-9. FINAL VISUAL STYLE
+10. FINAL VISUAL STYLE
 
 Premium automotive commercial advertising.
 Luxury modern urban boulevard.
@@ -345,6 +420,10 @@ Natural bright daylight.
 Balanced realistic color saturation.
 High-quality automotive catalog photography.
 
+One authentic dark green roadside directional sign
+with the exact white lettering GARAGE 88 JAKARTA
+and a white right-pointing arrow.
+
 The final result must resemble a professionally
 photographed vehicle on a prestigious modern
 city boulevard.
@@ -353,20 +432,22 @@ The overall appearance should be clean,
 luxurious, realistic and suitable for a consistent
 premium used-car dealership catalog.
 
-10. STRICT EXCLUSIONS
+11. STRICT EXCLUSIONS
 
-No text.
-No typography.
-No prices.
+No generated text or typography except the single
+GARAGE 88 JAKARTA roadside directional sign.
+
+No generated prices.
 No watermarks.
 No added logos.
-No advertisements.
-No billboards.
+No floating graphics.
+No advertising billboards.
+No additional road signs.
 No additional cars.
 No pedestrians.
 No traffic.
 No road markings.
-No white or yellow lines.
+No white or yellow lines painted on the road.
 No oversized buildings.
 No close-up architecture.
 No buildings cropped by the top edge.
@@ -412,10 +493,10 @@ No artificial CGI appearance.
 
           placement_type: "custom_coordinates",
 
-          // Pertahankan ukuran kendaraan V1.
+          // Pertahankan ukuran kendaraan.
           foreground_image_size: [860, 645],
 
-          // Pertahankan posisi kendaraan V1.
+          // Pertahankan posisi kendaraan.
           foreground_image_location: [110, 390],
 
           // Instagram portrait 4:5.
