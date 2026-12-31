@@ -1,0 +1,7 @@
+{
+  "name": "garage88-cover-queue",
+  "main": "worker.js",
+  "compatibility_date": "2026-04-15",
+  "services": [{"binding":"GARAGE88_WEB","service":"garage88-web"}],
+  "triggers": {"crons": ["* * * * *"]}
+}
